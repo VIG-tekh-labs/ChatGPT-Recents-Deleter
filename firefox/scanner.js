@@ -1,6 +1,6 @@
 "use strict";
 // Inventory visible sidebar links only. No conversation changes or network calls.
-(() => {
+(async () => {
   const normalize = value => String(value || "").normalize("NFKC").toLocaleLowerCase()
     .replace(/\s+/g, " ").trim().replace(/:$/, "");
   const headings = {
@@ -14,6 +14,34 @@
     if (!match || match[2].length < 8) return null;
     return { id: "/c/" + match[2], projectRoute: Boolean(match[1]) };
   };
+  const protectionEntries=new Map();
+  const protectionTitles=new Set();
+  const projectPattern=/^\/g\/(g-p-[a-zA-Z0-9_-]+)(?:\/project)?\/?$/;
+  const sidebarRoots=()=>Array.from(document.querySelectorAll('#sidebar,aside,nav,[role="navigation"],[data-testid*="sidebar"]'));
+  const routeOf=a=>{try{const u=new URL(a.getAttribute('href'),location.href);return u.origin===location.origin?u:null;}catch{return null;}};
+  const projectLinks=()=>Array.from(new Set(sidebarRoots().flatMap(root=>Array.from(root.querySelectorAll('a[href]'))))).filter(a=>projectPattern.test(routeOf(a)?.pathname||''));
+  const protect=(a)=>{const u=routeOf(a);if(!u||u.hash)return;const route=chatRoute(u.pathname);const title=String(a.textContent||a.getAttribute('aria-label')||'').trim();if(!route||!title||/^(skip to (main )?content|aller au contenu|passer au contenu)$/i.test(title))return;protectionEntries.set(route.id,{id:route.id,title});protectionTitles.add(normalize(title));};
+  const collectProjectChildren=()=>{for(const root of sidebarRoots())for(const a of root.querySelectorAll('a[href]')){const u=routeOf(a);if(u&&/^\/g\/g-p-[^/]+\/c\//.test(u.pathname))protect(a);}};
+  const expanded=[];
+  collectProjectChildren();
+  // Expand only explicit disclosure controls associated with a project or protected section.
+  const projectControls=new Set();
+  for(const root of sidebarRoots())for(const e of root.querySelectorAll('button[aria-expanded="false"],[role="button"][aria-expanded="false"]')){
+    const label=String(e.textContent||e.getAttribute('aria-label')||'').trim();
+    if(['projects','pinned'].includes(sectionName(label)))projectControls.add(e);
+  }
+  for(const a of projectLinks()){
+    for(const e of [a,a.parentElement,...Array.from(a.parentElement?.querySelectorAll('button[aria-expanded="false"],[role="button"][aria-expanded="false"]')||[])]){
+      if(e?.getAttribute('aria-expanded')==='false' && (e===a || e.matches('button,[role="button"]')) && !e.matches('a[href]'))projectControls.add(e);
+    }
+  }
+  for(const e of Array.from(projectControls).slice(0,50)){
+    if(!e.isConnected||e.getAttribute('aria-expanded')!=='false')continue;
+    e.click();expanded.push(e);
+  }
+  if(expanded.length)await new Promise(resolve=>setTimeout(resolve,700));
+  collectProjectChildren();
+  const projectCount=projectLinks().length;
   const visibilityCache=new WeakMap();
   const visibleStyle = element => {
     if(!element || element.nodeType!==1)return true;
@@ -113,8 +141,13 @@
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
     while (walker.nextNode()) visit(walker.currentNode);
   }
+  for(const e of records.values())if(e.projectRoute||e.sections.includes('projects')||e.sections.includes('pinned')){protectionEntries.set(e.id,{id:e.id,title:e.title});}
   return {
     entries: [...records.values()],
+    projectProtection: [...protectionEntries.values()],
+    projectCount,
+    expandedControls: expanded.length,
+    protectionCoverage: 'partial',
     headingsSeen: [...headingsSeen],
     detectedLinks: links.length,
     candidateAnchors,

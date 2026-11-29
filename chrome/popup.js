@@ -177,7 +177,7 @@ function translate(){
   $('scan').textContent=language==='fr'?'Analyser':'Scan';
   $('projectRule').textContent=language==='fr'?'Tous les projets et leur contenu : conservation obligatoire':'All projects and their contents: always keep';
   $('pinnedRule').textContent=language==='fr'?'Toutes les conversations épinglées : conservation obligatoire':'All pinned chats: always keep';
-  $('readOnlyNotice').textContent=language==='fr'?'Bêta : ouvre les candidats pour vérifier leur statut et utiliser le menu de suppression de ChatGPT.':'Beta: open candidates to verify their status and use ChatGPT’s delete menu.';
+  $('readOnlyNotice').textContent=language==='fr'?'Bêta : couverture des projets partielle. Aucune suppression automatique.':'Beta: partial project coverage. No automatic deletion.';
   $('dateHelp').textContent=language==='fr'?'Les dates indisponibles sont ignorées. Aucune saisie nécessaire.':'Unavailable dates are skipped. No manual input needed.';
   $('headingResults').textContent=language==='fr'?'Conversations':'Conversations';
   render();
@@ -218,6 +218,7 @@ async function scan(onlyProtections){
       const current=await activeChatGPTTab();
       if(current?.id === tab.id) data=await runSidebarScan();
     }
+    for(const e of data.projectProtection||[])saveProtection(e,'project-child');
     let numProtected=0;
     for(const e of data.entries){
       if(e.projectRoute || sections(e).includes('projects') || sections(e).includes('pinned')){

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.6-beta.1
+- Collect mounted project child links even when hidden.
+- Attempt expansion of explicit project and pinned disclosure controls.
+- Preserve project child IDs and title matches.
+- Coverage remains partial; no automatic deletion.
+
 ## 0.9.5-beta.1
 - Cache ancestor visibility and avoid layout checks for unrelated elements.
 - Bound scan, storage and active-tab operations with timeouts.
