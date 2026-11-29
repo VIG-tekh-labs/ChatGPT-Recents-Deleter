@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.3
+- Harden browser language initialization and clarify permanent installation and missing-file recovery.
+- No deletion: reliable activity timestamps and complete project membership remain unavailable.
+
 ## 0.9.2
 - Automatically use browser UI language: French, or English fallback.
 - Remove manual language selection.

@@ -232,7 +232,7 @@ async function scan(onlyProtections){
     await persist();render();
     const details=t('scanDetail')(data.headingsSeen||[],data.detectedLinks||0);
     const outcome=onlyProtections?t('protectDone')(numProtected):data.entries.length?t('scanDone')(data.entries.length):t('noVisibleLinks')(data.candidateAnchors||0);
-    setStatus(data.entries.length ? (language==='fr'?'Analyse terminée.':'Scan complete.') : outcome); $('status').title=details;
+    setStatus(data.entries.length ? (language==='fr'?'Analyse terminée. Dates inconnues conservées.':'Scan complete. Unknown dates retained.') : outcome); $('status').title=details;
   }catch(e){setStatus(t('error')+String(e?.message||e));}
   finally {
     scanning=false;
@@ -277,7 +277,7 @@ $('clear').addEventListener('click',async()=>{
 (async()=>{
   try {
     const data=await api.storage.local.get(['recentsGuard','agePref','customDaysPref','languagePref']);
-    store=migrate(data.recentsGuard);language=(api.i18n.getUILanguage()||'en').toLowerCase().startsWith('fr')?'fr':'en';
+    store=migrate(data.recentsGuard);language=(api.i18n?.getUILanguage?.()||navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en';
     
     if(data.agePref && [...$('age').options].some(x=>x.value===data.agePref))$('age').value=data.agePref;
     if(data.customDaysPref)$('customDays').value=data.customDaysPref;
