@@ -1,95 +1,112 @@
 "use strict";
-/* Read-only inventory of visible navigation chat links. Never reads message bodies. */
+// Inventory visible sidebar links only. No conversation changes or network calls.
 (() => {
-  const normalize = text => String(text || '').normalize('NFKC')
-    .toLocaleLowerCase().replace(/\s+/g, ' ').replace(/:$/, '').trim();
-  const labels = {
-    pinned: new Set(['pinned', 'épinglés', 'epingles']),
-    projects: new Set(['projects', 'projets']),
-    recents: new Set(['recents', 'récents', 'recents chats', 'conversations récentes'])
+  const normalize = value => String(value || "").normalize("NFKC").toLocaleLowerCase()
+    .replace(/\s+/g, " ").trim().replace(/:$/, "");
+  const headings = {
+    pinned: ["pinned", "épinglés", "epingles", "pinned chats"],
+    projects: ["projects", "projets"],
+    recents: ["recents", "récents", "recent chats", "conversations récentes", "recent"]
   };
-  const sectionOf = text => Object.keys(labels).find(k => labels[k].has(normalize(text))) || null;
-  const matchesChat = path => /^\/c\/[a-z\d-]+\/?$/i.test(path) ||
-     /^\/g\/[^/]+\/c\/[a-z\d-]+\/?$/i.test(path);
-  const all = [...document.querySelectorAll('a[href]')];
-  const matches = [];
-  const urlFor = anchor => {
-    try {
-      const url = new URL(anchor.getAttribute('href'), location.href);
-      return (url.origin === location.origin && matchesChat(url.pathname)) ? url : null;
-    } catch { return null; }
+  const sectionName = label => Object.keys(headings).find(key => headings[key].includes(normalize(label))) || null;
+  const chatRoute = path => {
+    const match = path.match(/^\/(?:g\/([^/]+)\/)?c\/([a-zA-Z0-9_-]+)\/?$/);
+    if (!match || match[2].length < 8) return null;
+    return { id: "/c/" + match[2], projectRoute: Boolean(match[1]) };
   };
-  const isDisplayed = el => {
-    if (el.closest('[hidden],[aria-hidden="true"],template')) return false;
-    let current = el;
-    while (current && current.nodeType === 1) {
-      const style = getComputedStyle(current);
-      if (style.display === 'none' || style.visibility === 'hidden') return false;
-      current = current.parentElement;
+  const isVisible = element => {
+    if (!element?.isConnected || element.closest('template,[hidden],[aria-hidden="true"]')) return false;
+    for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;
     }
-    return true;
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
   };
-  for (const anchor of all) {
-    const url = urlFor(anchor);
-    if (!url || !isDisplayed(anchor)) continue;
-    const inNav = !!anchor.closest('aside,nav,[role="navigation"],#sidebar,[data-testid*="sidebar"],[class*="sidebar"],[class*="Sidebar"]');
-    const rect = anchor.getBoundingClientRect();
-    const leftColumn = rect.width && rect.height && rect.left < Math.max(500, innerWidth * 0.40);
-    if (!inNav && (!leftColumn || anchor.closest('main,article,[role="main"]'))) continue;
-    matches.push({anchor,url});
+  const sidebarSelector = '#sidebar,aside,nav,[role="navigation"],[data-testid*="sidebar"], [class*="sidebar"], [class*="Sidebar"]';
+  const links = [];
+  for (const a of document.querySelectorAll('a[href]')) {
+    if (!isVisible(a) || a.closest('main,article,[role="main"]')) continue;
+    let url;
+    try { url = new URL(a.getAttribute('href'), location.href); } catch { continue; }
+    if (url.origin !== location.origin) continue;
+    const route = chatRoute(url.pathname);
+    if (!route) continue;
+    const inSidebar = Boolean(a.closest(sidebarSelector));
+    if (!inSidebar) {
+      const r = a.getBoundingClientRect();
+      if (r.left > Math.min(520, innerWidth * 0.45)) continue;
+      if (!a.closest('header,div,section')) continue;
+    }
+    const title = String(a.innerText || a.getAttribute('aria-label') || a.textContent || '').replace(/\s+/g,' ').trim().slice(0,240);
+    if (!title) continue;
+    links.push({a,route,url:url.origin + url.pathname,title});
   }
-  // Do not infer a conversation's absence from a project. This is a display-only classification.
-  const groups = new Map();
-  const targetRoots = new Map();
-  for (const item of matches) {
-    let root = item.anchor.closest('#sidebar,[data-testid*="sidebar"],aside,nav,[role="navigation"]');
-    if (!root) {
-      // Fall back to a nearby wrapper. Ensures that newer ChatGPT layouts are inventoried
-      // even without <aside> or <nav> while not traversing the chat message region.
-      root = item.anchor.parentElement;
-      for (let depth=0; depth<6 && root?.parentElement && root.parentElement !== document.body; depth++) {
-        const parent = root.parentElement;
-        if (parent.matches('main,article,[role="main"]')) break;
-        root = parent;
-        if (parent.querySelectorAll('a[href*="/c/"]').length >= 3) break;
+
+  // Evaluate headings in DOM order. Nested "Recents" buttons also count as
+  // section headings, while conversation titles inside links cannot become headings.
+  const roots = [];
+  for (const link of links) {
+    let root = link.a.closest(sidebarSelector);
+    if (root) {
+      // Prefer a higher-level sidebar wrapper so headings outside an inner nav
+      // remain visible. Stop before document.body or the chat content region.
+      for (let node = root.parentElement, depth = 0; node && node !== document.body && depth < 6; node = node.parentElement, depth++) {
+        if (node.matches('main,article,[role="main"]')) break;
+        if (node.matches(sidebarSelector)) root = node;
+      }
+    } else {
+      root = link.a.parentElement;
+      for (let depth=0; root?.parentElement && root.parentElement!==document.body && depth<7;depth++) {
+        if (root.parentElement.matches('main,article,[role="main"]')) break;
+        root=root.parentElement;
+        if (root.querySelectorAll('a[href*="/c/"]').length>=3)break;
       }
     }
     if (!root) continue;
-    if (!targetRoots.has(root)) targetRoots.set(root,[]);
-    targetRoots.get(root).push(item);
+    // Keep outermost roots only.
+    if (roots.some(parent=>parent.contains(root))) continue;
+    for (let i=roots.length-1;i>=0;i--) if (root.contains(roots[i])) roots.splice(i,1);
+    roots.push(root);
   }
-  const visibleSections = new Set();
-  for (const [root,items] of targetRoots) {
-    let section = 'unknown';
-    const urls = new Map(items.map(item=>[item.anchor,item.url]));
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
-    // Node traversal starts at children; root itself can be an anchor in fallback cases.
-    const scan = element => {
-      if (!isDisplayed(element)) return;
-      const url = urls.get(element);
-      if (url) {
-        const id = url.pathname.replace(/\/$/, '');
-        const title = (element.innerText || element.getAttribute('aria-label') || element.textContent || '')
-          .trim().replace(/\s+/g, ' ').slice(0, 240);
-        if (!title) return;
-        const found = groups.get(id) || {id, url:url.origin+id, title, sections:[],projectRoute:false};
-        if (!found.sections.includes(section)) found.sections.push(section);
-        found.projectRoute ||= /^\/g\/[^/]+\/c\//i.test(id);
-        groups.set(id,found);
-      } else if (element.childElementCount === 0 && !element.closest('a,button,main,article')) {
-        const value = (element.textContent || '').trim();
-        if (value.length < 55) {
-          const heading = sectionOf(value);
-          if (heading) {section = heading; visibleSections.add(heading);}
-        }
+
+  const records = new Map();
+  const headingsSeen = new Set();
+  for (const root of roots) {
+    const linkByAnchor = new Map(links.filter(x=>root.contains(x.a)).map(x=>[x.a,x]));
+    let currentSection = 'unknown';
+    const visit = element => {
+      if (!isVisible(element)) return;
+      const link = linkByAnchor.get(element);
+      if (link) {
+        const {id,projectRoute} = link.route;
+        const section = projectRoute ? 'projects' : currentSection;
+        const existing = records.get(id) || {
+          id, title:link.title, url:link.url, sections:[], projectRoute:false
+        };
+        if (!existing.sections.includes(section)) existing.sections.push(section);
+        existing.projectRoute ||= projectRoute;
+        // Prefer a non-project route when both project and Recents link to same chat.
+        if (!projectRoute && existing.url.includes('/g/')) existing.url = link.url;
+        records.set(id, existing);
+        return;
       }
+      if (element.closest('a[href]')) return;
+      if (!element.matches('h1,h2,h3,h4,h5,h6,button,[role="heading"],[role="button"],[data-testid*="heading"],[data-testid*="section-header"]')) return;
+      const label = String(element.innerText || element.textContent || '').replace(/\s+/g,' ').trim();
+      if (label.length > 45) return;
+      const section = sectionName(label);
+      if (section) { currentSection=section; headingsSeen.add(section); }
     };
-    scan(root);
-    while (walker.nextNode()) scan(walker.currentNode);
+    visit(root);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+    while (walker.nextNode()) visit(walker.currentNode);
   }
-  // Unknown-section conversations must remain review-only even if links were found.
-  const entries = [...groups.values()];
-  return {entries, headingsSeen:[...visibleSections], capturedAt:new Date().toISOString(),
-    detectedLinks:matches.length,
-    note:'Visible links only. Project membership and last activity remain unverified. No deletion.'};
+  return {
+    entries: [...records.values()],
+    headingsSeen: [...headingsSeen],
+    detectedLinks: links.length,
+    capturedAt: new Date().toISOString(),
+    note: 'Visible sidebar inventory only. Project independence and last activity are not verified. No deletion.'
+  };
 })();

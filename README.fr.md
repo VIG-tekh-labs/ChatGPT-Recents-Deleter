@@ -1,53 +1,43 @@
-# ChatGPT Recents Guard — Guide français
+# ChatGPT Recents Deleter — Guide français
 
-**Extension pour Chrome, Chromium et Firefox**  
-Éditeur : **VIG-tekh-labs** · Version **0.6.3**
+**Version 0.7.0 pour Chrome, Chromium et Firefox — VIG-tekh-labs**
 
-## Fonctionnalités
+**Attention : cette version fonctionne en lecture seule. Elle ne supprime pas encore les conversations.** Un chat des Recents peut également appartenir à un projet. L'extension ne dispose pas d'une preuve fiable permettant de le supprimer automatiquement sans risque.
 
-- Inventaire des conversations visibles dans la barre latérale.
-- Protection des identifiants détectés dans les projets ou conversations épinglées.
-- Filtrage selon un nombre de jours d'inactivité choisi par l'utilisateur.
-- Enregistrement manuel des **dates de dernière activité vérifiées**.
-- Export d'un rapport JSON local.
+## Fonctions
 
-**Cette version est en lecture seule. Elle ne supprime et n'archive aucune conversation.**
+- Analyse des **liens de conversations visibles** sur la page ChatGPT active.
+- Mémorisation des conversations épinglées et des conversations de projets identifiées.
+- Association d'une URL de projet et d'une URL normale appartenant à la **même conversation**, selon son identifiant.
+- Saisie manuelle d'une date de dernière activité vérifiée.
+- Filtre 7, 14, 30, 60, 90, 180 jours ou durée personnalisée ; résultat **à examiner manuellement**.
+- Export JSON local, interface bilingue.
 
-Une conversation présente dans « Recents » peut également appartenir à un projet. Une conversation absente de « Pinned » n'est pas nécessairement indépendante des projets. Les cas incertains restent exclus du nettoyage.
+Une barre latérale fermée ou une section non affichée peut donner un inventaire incomplet. Aucune conclusion de sécurité n'est tirée d'une absence de résultat. Les messages des conversations ne sont pas lus.
 
-## Installer sous Chrome / Chromium
+## Mise à jour Chrome / Chromium sans Chrome Web Store
 
-1. Ouvrir `chrome://extensions`.
-2. Activer le **Mode développeur**.
-3. Cliquer sur **Charger l'extension non empaquetée**.
-4. Choisir le dossier `chrome/`.
+1. Décompresse le fichier `chatgpt-recents-guard-chrome-v0.7.0.zip`.
+2. Ouvre `chrome://extensions` et active le **Mode développeur**.
+3. **Pour conserver l'inventaire existant :** sauvegarde d'abord le dossier où la version précédente est installée, puis remplace les fichiers de ce même dossier par les nouveaux fichiers. Clique sur **Actualiser** (la flèche circulaire) sur la carte de l'extension.
+4. Pour une nouvelle installation, clique sur **Charger l'extension non empaquetée** et sélectionne le dossier décompressé qui contient directement `manifest.json`.
+5. L'icône peut être cachée : clique sur le **puzzle des extensions** près de la barre d'adresse, puis sur l'**épingle** à côté de Recents Guard.
+6. Ouvre `https://chatgpt.com/`, affiche la barre latérale et utilise **Analyser les conversations visibles**.
 
-## Installer sous Firefox
+**Important :** ne sélectionne pas le ZIP dans « Charger l'extension non empaquetée ». La suppression de l'ancienne extension avant la mise à jour peut faire perdre les données locales de cette extension.
 
-1. Ouvrir `about:debugging#/runtime/this-firefox`.
-2. Cliquer sur **Charger un module complémentaire temporaire**.
-3. Sélectionner `firefox/manifest.json`.
+## Mise à jour Firefox hors catalogue Mozilla
 
-Cette installation Firefox est temporaire, jusqu'au prochain redémarrage. Une distribution permanente requiert une procédure de signature et de distribution adaptée.
+1. Décompresse `chatgpt-recents-guard-firefox-v0.7.0.zip`.
+2. Ouvre `about:debugging#/runtime/this-firefox`.
+3. Clique sur **Charger un module complémentaire temporaire** et sélectionne **`manifest.json`** dans le dossier Firefox.
+4. Si la version précédente est encore chargée depuis ce même dossier, remplace ses fichiers puis utilise **Recharger** dans `about:debugging`.
+5. L'icône se retrouve dans le menu des extensions (puzzle) ; selon la version de Firefox, choisis **Épingler à la barre d'outils**.
 
-## Utilisation
+**Limite Firefox :** une extension temporaire est déchargée au redémarrage. Pour une installation permanente ordinaire, elle doit être signée par Mozilla.
 
-1. Ouvrir le site de conversation et afficher les rubriques de la barre latérale.
-2. Afficher les discussions des projets et les épinglés ; enregistrer les protections visibles.
-3. Afficher les récents et lancer l'analyse.
-4. Choisir le nombre de jours d'inactivité.
-5. N'indiquer que des dates de dernière activité vérifiées ; examiner le rapport avant toute décision.
+## État des tests
 
-Le scanner peut ne voir qu'une partie des discussions. Un inventaire vide ne signifie pas que le compte ne contient aucune discussion.
+Manifeste, icônes, syntaxe JS et test Chromium sur page fictive : contrôlés. L'analyse sur la vraie interface ChatGPT et le fonctionnement sur Firefox doivent encore être validés sur l'appareil de l'utilisateur.
 
-## Confidentialité
-
-Les données relevées restent dans le stockage local de l'extension. Le rapport JSON exporté peut contenir des titres et identifiants confidentiels. Consultez [PRIVACY.md](PRIVACY.md).
-
-## Statut
-
-Contrôles de syntaxe et d'archive effectués. Les essais fonctionnels dans les deux navigateurs restent à réaliser.
-
-**Extension indépendante et non officielle. Aucun lien avec OpenAI.**
-
-Copyright © 2026 VIG-tekh-labs. Aucune licence de réutilisation ouverte n'est accordée dans ce paquet.
+Projet indépendant et non officiel, sans affiliation à OpenAI. © 2026 VIG-tekh-labs.

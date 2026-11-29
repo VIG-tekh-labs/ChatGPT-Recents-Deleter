@@ -1,75 +1,56 @@
-# ChatGPT Recents Guard
+# ChatGPT Recents Deleter — Recents Guard
 
-**Browser extension for Chrome, Chromium and Firefox**  
-Publisher: **VIG-tekh-labs** · Version **0.6.3**
+**Chrome / Chromium and Firefox extension (version 0.7.0)**  
+Publisher: **VIG-tekh-labs**  
 
-[Documentation en français](README.fr.md)
+**Current status: read-only inventory. No chat deletion or automatic archival.** This is intentional: ChatGPT's sidebar does not reliably prove that a conversation does not belong to a project, and may not supply verified last-activity timestamps. The repository name describes the project's longer-term purpose, not an implemented deletion feature.
 
-## What it does
+## What works
 
-Recents Guard helps you review the conversations listed in your sidebar.
+- Scan visible conversation links from the active ChatGPT sidebar.
+- Record project and pinned links as protected.
+- Match a project URL and a normal chat URL by their underlying conversation identifier.
+- Record a manually verified last-activity date for each known conversation.
+- Filter by your chosen inactivity threshold and flag **manual-review candidates only**.
+- Export an inventory JSON report stored and processed locally.
+- Switch UI language between English and French.
+- Show the app logo in its popup and browser extension management interface.
 
-- Inventory conversation links currently visible in the browser.
-- Mark project and pinned conversations as protected.
-- Remember protected conversation identifiers between sessions.
-- Filter the inventory using a last-activity date that **you have verified and entered**.
-- Choose an inactivity threshold in days.
-- Export a local JSON report.
+Only visible links can be inventoried; virtualized, collapsed or undisplayed items remain unknown. Unknown project membership is never treated as deletion permission. No conversation message bodies are read and no inventory data is sent to a developer-run server.
 
-**Read-only release:** The extension cannot delete, archive or modify conversations.
+## Install or update Chrome / Chromium without the Web Store
 
-### Why deletion is not enabled
+1. Download `chatgpt-recents-guard-chrome-v0.7.0.zip` from the project release, and **extract** it into a permanent folder.
+2. In Chrome, open `chrome://extensions` and turn on **Developer mode**.
+3. If updating an unpacked installation, **preserve the existing installed folder** and replace its extension files with the contents of the new ZIP (first back up the folder). Click **Reload** on the existing extension's card. This normally preserves the unpacked extension ID and local inventory. Alternatively, remove the old version and use **Load unpacked**, selecting the folder that directly contains `manifest.json`; removing/reinstalling may lose extension-local data.
+4. Open the **puzzle-piece Extensions menu** in the browser toolbar and **pin Recents Guard** to make the icon permanently visible. Chrome normally hides unpinned extension icons by default.
+5. Open `https://chatgpt.com/`, show your sidebar, click the extension icon and choose **Scan visible conversations**.
 
-A conversation in “Recents” may also belong to a project. Sidebar visibility does not establish whether a chat is outside all projects. This version never treats an unknown project status or an unknown last-activity date as permission to delete.
+Never select the ZIP directly when using Chrome's **Load unpacked**. The folder selected must contain `manifest.json` and `icons/` immediately inside it.
 
-## Install
+## Install or update Firefox without the Add-ons store
 
-### Chrome / Chromium
+1. Extract `chatgpt-recents-guard-firefox-v0.7.0.zip` into a permanent folder.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Choose **Load Temporary Add-on** and select **`manifest.json`** from inside the extracted Firefox folder.
+4. If an older temporary version is loaded, replace its files in the same folder and press **Reload** on its debugging card; if needed, remove the old temporary add-on and load the new `manifest.json`.
+5. Open Firefox's extensions (puzzle-piece) menu, then select Recents Guard. To show its icon in the toolbar, use the add-on's menu and choose **Pin to Toolbar** where supported.
 
-1. Open `chrome://extensions`.
-2. Turn on **Developer mode**.
-3. Choose **Load unpacked**.
-4. Select this repository's **`chrome/`** folder.
+**Firefox temporary add-ons are disabled on browser restart.** Normal permanent Firefox installations require Mozilla signing; an unsigned release archive is not a permanently installable XPI.
 
-### Firefox
+## Repository
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Choose **Load Temporary Add-on**.
-3. Select **`firefox/manifest.json`**.
-
-Temporary Firefox add-ons are removed when Firefox restarts. Permanent distribution requires appropriate signing and packaging.
-
-## Usage
-
-1. Open the supported chat website and expand the sidebar.
-2. Open project and pinned sections and save the observed protections.
-3. Open Recents and scan.
-4. Choose a last-activity threshold; supply dates only when you have verified them.
-5. Review or export the report.
-
-The inventory can be incomplete if the sidebar is collapsed, its content has not loaded, or the website layout changes. A zero-result scan is **not** proof that there are no conversations.
-
-## Privacy
-
-The extension runs locally and stores its inventory in browser extension storage. It does not read conversation message bodies or send inventory data to an external server. An exported JSON report contains conversation titles and identifiers and should be handled as private data. See [PRIVACY.md](PRIVACY.md).
-
-## Repository layout
-
-```text
-chrome/       Chrome / Chromium Manifest V3 extension
-firefox/      Firefox WebExtension
-README.md     English guide
-README.fr.md  Guide français
-PRIVACY.md    Privacy and data handling
-CHANGELOG.md  Release history
+```
+chrome/              Chrome/Chromium extension
+firefox/             Firefox extension
+README.md            English instructions
+README.fr.md         Guide français
+PRIVACY.md           Privacy details
+CHANGELOG.md         Version history
 ```
 
-## Project status
+## Verification
 
-The source has been checked for JavaScript syntax and package structure; its behavior has not been fully validated against the current live sidebar in Chrome or Firefox. The two browser builds share the same core logic.
+Manifests and icon assets are validated; source JavaScript is syntax-checked. A smoke test runs in Chromium against a synthetic ChatGPT-style sidebar. Live ChatGPT changes can alter results, and real Firefox runtime testing is still necessary.
 
-**Independent, unofficial project. Not affiliated with OpenAI.**
-
-## Copyright
-
-Copyright © 2026 VIG-tekh-labs. No open-source license has been granted in this package. Choose and add an explicit license before inviting reuse or redistribution.
+Independent, unofficial project. Not affiliated with OpenAI. Copyright © 2026 VIG-tekh-labs. No open-source license has been granted by this release.

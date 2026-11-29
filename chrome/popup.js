@@ -1,175 +1,271 @@
-// Chromium and Firefox both support the WebExtensions chrome namespace.
-const UI_TRANSLATIONS = {
-  "Aucune suppression n'est possible dans cette version.": "Deletion is disabled in this version.",
-  "Ouvrir ChatGPT": "Open ChatGPT",
-  "Un titre identique ne prouve pas qu'il s'agit de la même conversation. Les discussions incertaines ne sont jamais supprimées.": "Matching titles do not establish identity. Uncertain conversations are never deleted.",
-  "1. Mémoriser les conversations protégées": "1. Save protected conversations",
-  "Affiche « Pinned » et le contenu de chaque projet, puis clique sur « Enregistrer les protections ». Une discussion absente de ces listes peut toujours appartenir à un projet.": "Open Pinned and each project’s conversations, then select “Save visible protections”. A chat missing from those lists may still belong to a project.",
-  "Enregistrer les protections visibles": "Save visible protections",
-  "Analyser les Recents": "Scan Recents",
-  "2. Dernière activité": "2. Last activity",
-  "Conversations inactives depuis au moins :": "Conversations inactive for at least:",
-  "7 jours": "7 days",
-  "14 jours": "14 days",
-  "30 jours": "30 days",
-  "60 jours": "60 days",
-  "90 jours": "90 days",
-  "180 jours": "180 days",
-  "Autre durée…": "Custom period…",
-  "Le tri est basé sur la": "Filtering uses the",
-  "date de dernière activité confirmée": "manually confirmed last activity date",
-  ", pas sur la date de création ni celle de découverte. Si ChatGPT ne fournit pas cette date, indique-la manuellement. Toute date inconnue reste protégée.": ", not creation or discovery time. If the interface does not expose a verified date, enter it manually. Unknown dates are excluded.",
-  "Trier par :": "Sort by:",
-  "Plus longtemps inactives d’abord": "Longest inactive first",
-  "Nom": "Name",
-  "Aucune analyse lancée.": "No scan started.",
-  "3. Conversations relevées": "3. Observed conversations",
-  "Exporter le rapport JSON": "Export JSON report",
-  "Effacer l'inventaire local": "Clear local inventory",
-  "Nombre personnalisé de jours": "Custom days"
+"use strict";
+// All operations are local. No deletion, archival, chat-content reads or outbound requests.
+const $ = id => document.getElementById(id);
+const api = globalThis.browser || globalThis.chrome;
+let store = { protected: [], entries: {}, lastScan: null };
+let language = 'fr';
+let ready = false;
+
+const messages = {
+  fr: {
+    readonly:"Mode lecture seule : aucune conversation n'est supprimée. La présence dans Recents ne prouve pas qu'une discussion est hors projet.",
+    scanTitle:'1. Analyser les conversations',
+    scanHelp:'Ouvre les sections « Épinglés », « Projets » et « Recents » de ChatGPT, puis analyse les liens visibles. Les éléments absents restent inconnus.',
+    scan:'Analyser les conversations visibles',protect:'Enregistrer les protections',
+    ageTitle:'2. Filtrer par dernière activité vérifiée',age:'Inactivité minimale :',
+    dateHelp:'ChatGPT ne fournit pas nécessairement la date de dernière activité dans la barre latérale. Seules les dates confirmées manuellement sont utilisées.',
+    sort:'Trier par :',results:'3. Inventaire',export:'Exporter JSON',clear:"Effacer l'inventaire local",
+    open:'Ouvrir ChatGPT', custom:'Autre…', inactivity:'Inactivité', name:'Nom', day:'jours',
+    pageOk:'Onglet ChatGPT détecté. Affiche la barre latérale puis lance l’analyse.',
+    pageWrong:'Ce navigateur affiche une autre page. Reviens sur ChatGPT ou clique sur « Ouvrir ChatGPT ».',
+    ready:'Prêt. Aucun chat ne sera supprimé.',
+    empty:'Aucun lien de conversation détecté. Ouvre la barre latérale et vérifie qu’elle contient des discussions visibles. L’inventaire enregistré n’a pas été effacé.',
+    scanDone:n=>`${n} conversation(s) détectée(s) dans la barre latérale. Aucune suppression.`,
+    protectDone:n=>`${n} conversation(s) protégée(s) identifiée(s) pendant ce scan.`,
+    error:'Analyse impossible : ',
+    unknown:'Date de dernière activité inconnue — exclue',
+    protected:'Protégée — ',
+    project:'projet',pinned:'épinglée',saved:'protection enregistrée',sameTitle:'titre identique à une protégée',
+    other:'Hors Recents ou section non reconnue — exclue',
+    review:'À examiner manuellement : appartenance aux projets non vérifiée',
+    recent:'Sous le seuil choisi',
+    last:'Dernière activité vérifiée :',
+    protectThis:'Toujours protéger',
+    summary:(count,protect,review,unknown,days)=>`${count} conversation(s) connue(s) · ${protect} protection(s) · ${review} à examiner · ${unknown} sans date · seuil : ${days} jours.`,
+    cleared:'Inventaire local effacé. Les conversations ChatGPT sont intactes.',
+    confirm:'Effacer uniquement les données enregistrées par cette extension ? Aucune conversation ChatGPT ne sera supprimée.',
+    exportEmpty:'Aucun inventaire à exporter.',
+    exportDone:'Rapport JSON enregistré.',
+    exportError:'Échec de l’export : ',
+    tabError:'Impossible de déterminer l’onglet actif : ',
+    dateInvalid:'Date incorrecte : indique une date passée ou actuelle.',
+    section:'Section(s)',
+    noResults:'Aucune conversation enregistrée pour le moment.'
+  },
+  en: {
+    readonly:'Read-only mode: no conversations are deleted. A chat in Recents may also belong to a project.',
+    scanTitle:'1. Scan conversations',
+    scanHelp:'Open Pinned, Projects and Recents on ChatGPT, then scan visible links. Items that are not visible remain unknown.',
+    scan:'Scan visible conversations',protect:'Save protected conversations',
+    ageTitle:'2. Filter by verified last activity',age:'Minimum inactivity:',
+    dateHelp:'ChatGPT does not necessarily expose last-activity dates in the sidebar. Only manually verified dates are used.',
+    sort:'Sort by:',results:'3. Inventory',export:'Export JSON',clear:'Clear local inventory',
+    open:'Open ChatGPT',custom:'Custom…',inactivity:'Inactivity',name:'Name',day:'days',
+    pageOk:'ChatGPT tab detected. Expand the sidebar before scanning.',
+    pageWrong:'A different page is active. Return to ChatGPT or choose “Open ChatGPT”.',
+    ready:'Ready. No chats will be deleted.',
+    empty:'No conversation links detected. Expand the sidebar and check that chats are visible. Saved records are unchanged.',
+    scanDone:n=>`${n} conversation(s) found in the sidebar. No deletion.`,
+    protectDone:n=>`${n} protected conversation(s) identified in this scan.`,
+    error:'Scan failed: ',
+    unknown:'Unknown last activity — excluded',
+    protected:'Protected — ',
+    project:'project',pinned:'pinned',saved:'saved protection',sameTitle:'same title as protected chat',
+    other:'Outside Recents or unrecognized section — excluded',
+    review:'Manual review only: project membership unverified',
+    recent:'Below selected inactivity threshold',
+    last:'Verified last activity:',
+    protectThis:'Always protect',
+    summary:(count,protect,review,unknown,days)=>`${count} known chat(s) · ${protect} protection(s) · ${review} to review · ${unknown} without date · threshold: ${days} days.`,
+    cleared:'Local extension inventory cleared. ChatGPT conversations were not changed.',
+    confirm:'Clear only the information stored by this extension? No ChatGPT conversations will be deleted.',
+    exportEmpty:'There is no inventory to export.',
+    exportDone:'JSON report saved.',
+    exportError:'Export failed: ',
+    tabError:'Could not determine the current tab: ',
+    dateInvalid:'Invalid date: enter today or a previous date.',
+    section:'Section(s)',
+    noResults:'No conversations saved yet.'
+  }
 };
-function translateVisibleUI(language){
- document.documentElement.lang=language;
- const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- const nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
- for(const node of nodes){
-  if(node.parentElement?.closest('#results,#summary,#status'))continue;
-  if(node._rgOriginal===undefined)node._rgOriginal=node.nodeValue;
-  const original=node._rgOriginal;
-  if(language==='fr'){node.nodeValue=original;continue;}
-  const trimmed=original.trim();
-  if(UI_TRANSLATIONS[trimmed])node.nodeValue=original.replace(trimmed,UI_TRANSLATIONS[trimmed]);
- }
- for(const el of document.querySelectorAll('[aria-label]')){
-  if(!el.dataset.originalAria)el.dataset.originalAria=el.getAttribute('aria-label');
-  el.setAttribute('aria-label',language==='en'?(UI_TRANSLATIONS[el.dataset.originalAria]||el.dataset.originalAria):el.dataset.originalAria);
- }
+const t = key => messages[language][key];
+const norm = x => String(x || '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,' ').trim();
+const isChatGPT = tab => {
+  try { const url = new URL(tab?.url || ''); return url.protocol === 'https:' && url.hostname === 'chatgpt.com'; }
+  catch { return false; }
+};
+// Normalize old project paths and ordinary chat paths to the same identifier.
+const canonicalId = id => {
+  const match=String(id || '').match(/^\/(?:g\/[^/]+\/)?c\/([a-zA-Z0-9_-]+)\/?$/);
+  return match ? '/c/' + match[1] : String(id || '');
+};
+function migrate(raw){
+  const next={protected:[],entries:{},lastScan:raw?.lastScan || null};
+  if (!raw || typeof raw !== 'object') return next;
+  for (const p of Array.isArray(raw.protected) ? raw.protected : []) {
+    if (!p?.id) continue;
+    const id=canonicalId(p.id);
+    if(!next.protected.some(item=>item.id===id)) next.protected.push({...p,id});
+  }
+  for (const e of Object.values(raw.entries || {})) {
+    if (!e?.id || typeof e !== 'object') continue;
+    const id=canonicalId(e.id);
+    const prior=next.entries[id];
+    next.entries[id]={...prior,...e,id,
+      projectRoute:Boolean(prior?.projectRoute||e.projectRoute||String(e.id).startsWith('/g/')),
+      sections:[...new Set([...(prior?.sections||[]),...(e.sections||[e.section||'unknown'])])],
+      confirmedDate:prior?.confirmedDate || e.confirmedDate || null,
+      firstObserved:prior?.firstObserved || e.firstObserved || null};
+  }
+  return next;
 }
-'use strict';
-const $=id=>document.getElementById(id);
-// Check the focused tab before each scan. Moving to a new page does not reset
-// the saved inventory and should never be reported as "zero conversations".
-function isChatGPTTab(tab){
- try {const u=new URL(tab?.url||''); return u.protocol==='https:' && u.hostname==='chatgpt.com'}
- catch {return false}
-}
-async function updatePageHint(){
- const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
- const valid=isChatGPTTab(tab);
- $('pageHint').textContent=($('language').value==='en')
-  ? (valid ? 'Active tab: ChatGPT. Expand the sidebar before scanning.' : 'You switched to another page. Select a ChatGPT tab to scan. Saved records stay untouched.')
-  : (valid ? 'Onglet actif : ChatGPT. Affiche la barre latérale, puis lance l’analyse.' : 'Tu as changé de page : reviens sur un onglet ChatGPT avant l’analyse. Aucun inventaire n’est effacé.');
- $('openChatGPT').style.display=valid?'none':'inline-block';
- $('scan').disabled=!valid; $('protect').disabled=!valid;
- return valid;
-}
-$('openChatGPT').addEventListener('click',()=>chrome.tabs.create({url:'https://chatgpt.com/'}));
-
-const normalize=x=>String(x||'').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,' ').trim();
-const empty=()=>({protected:[],entries:{},lastScan:null});let store=empty();
-const sections=e=>Array.isArray(e.sections)?e.sections:[e.section||'unknown'];
+function persist(){ return api.storage.local.set({recentsGuard:store}); }
+function setStatus(value){$('status').textContent=value;}
+function sections(e){return Array.isArray(e.sections)?e.sections:[e.section||'unknown'];}
 function protectedReason(e){
- const sec=sections(e);
- if(e.projectRoute || /^\/g\/[^/]+\/c\//i.test(e.id))return 'Projet : URL identifiée';
- if(sec.includes('projects'))return 'Projet : entrée observée';
- if(sec.includes('pinned'))return 'Épinglée : entrée observée';
- if(store.protected.some(x=>x.id===e.id))return 'Identifiant protégé';
- if(store.protected.some(x=>normalize(x.title)&&normalize(x.title)===normalize(e.title)))return 'Titre identique à une conversation protégée';
- return '';
+  if(e.projectRoute) return t('project');
+  if(sections(e).includes('projects'))return t('project');
+  if(sections(e).includes('pinned'))return t('pinned');
+  if(store.protected.some(p=>canonicalId(p.id)===canonicalId(e.id)))return t('saved');
+  if(store.protected.some(p=>p.title && norm(p.title) === norm(e.title)))return t('sameTitle');
+  return '';
 }
-function save(){return chrome.storage.local.set({recentsGuard:store})}
-function message(s){$('status').textContent=s}
-function selectedAge(){
- const days=$('age').value==='custom'?Number($('customDays').value):Number($('age').value);
- return Number.isInteger(days)&&days>=1&&days<=3650?days:30;
+function daysOf(iso){
+  if(!iso) return null;
+  const time=Date.parse(iso);
+  if(!Number.isFinite(time) || time>Date.now())return null;
+  return Math.floor((Date.now()-time)/86400000);
 }
-function inactivityDays(iso){
- if(!iso)return null;
- const stamp=Date.parse(iso);
- if(!Number.isFinite(stamp)||stamp>Date.now())return null;
- return Math.floor((Date.now()-stamp)/86400000);
+function selectedDays(){
+  const age=$('age').value==='custom' ? Number($('customDays').value) : Number($('age').value);
+  return Number.isInteger(age) && age>=1 && age<=3650 ? age : 30;
 }
-function updateCustomVisibility(){
- $('customDays').style.display=$('age').value==='custom'?'inline-block':'none';
-}
-
-function cutoff(iso,days){if(!iso)return false;const t=Date.parse(iso);return Number.isFinite(t)&&t<=Date.now()-days*86400000}
-function dateStatus(entry){
- const reason=protectedReason(entry);
- if(reason)return {key:'protected',label:'Protégée : '+reason};
- if(!sections(entry).includes('recents')||sections(entry).includes('unknown'))return {key:'notrecent',label:'Hors Recents ou section ambiguë : exclue'};
- const days=inactivityDays(entry.confirmedDate);
- if(days===null)return {key:'unknown',label:'Dernière activité inconnue : exclue'};
- const ageLabel=`Dernière activité vérifiée il y a ${days} jour${days>1?'s':''}`;
- if(cutoff(entry.confirmedDate,selectedAge()))return {key:'review',label:`${ageLabel} — à examiner : absence de lien avec un projet NON vérifiée`};
- return {key:'recent',label:`${ageLabel} — sous le seuil choisi`};
+function assessment(e){
+  const reason=protectedReason(e);
+  if(reason)return {key:'protected',label:t('protected')+reason};
+  if(!sections(e).includes('recents') || sections(e).includes('unknown'))return {key:'other',label:t('other')};
+  const days=daysOf(e.confirmedDate);
+  if(days===null)return {key:'unknown',label:t('unknown')};
+  return days>=selectedDays()?{key:'review',label:t('review')}:{key:'recent',label:t('recent')};
 }
 function render(){
- const entries=Object.values(store.entries).sort((a,b)=>{
-  if($('sorting').value==='name')return a.title.localeCompare(b.title);
-  const da=inactivityDays(a.confirmedDate),db=inactivityDays(b.confirmedDate);
-  return (db??-1)-(da??-1) || a.title.localeCompare(b.title);
- });const counts={};
- const box=$('results');box.replaceChildren();
- for(const entry of entries){
-  const status=dateStatus(entry);counts[status.key]=(counts[status.key]||0)+1;
-  const div=document.createElement('div');div.className='item';
-  const title=document.createElement('div');title.className='title';title.textContent=entry.title;
-  const info=document.createElement('div');info.className='reason';info.textContent=`${sections(entry).join(" / ")} · ${status.label}`;
-  const id=document.createElement('div');id.className='reason';id.textContent=entry.id;
-  const label=document.createElement('label');label.textContent='Dernière activité vérifiée (saisie manuelle) : ';
-  const date=document.createElement('input');date.type='date';date.max=new Date().toISOString().slice(0,10);date.value=entry.confirmedDate||'';
-  date.addEventListener('change',async()=>{entry.confirmedDate=date.value||null;await save();render()});label.appendChild(date);
-  const protect=document.createElement('button');protect.className='alt';protect.textContent='Toujours protéger';
-  protect.addEventListener('click',async()=>{if(!store.protected.some(x=>x.id===entry.id))store.protected.push({id:entry.id,title:entry.title,source:'manual'});await save();render()});
-  div.append(title,info,id,label,protect);box.appendChild(div);
- }
- $('summary').textContent=`Seuil : ${selectedAge()} jours sans activité. ${entries.length} conversations connues ; ${store.protected.length} protections. À examiner : ${counts.review||0}. Dernière activité inconnue : ${counts.unknown||0}. Aucune suppression.`;
-}
-async function getPage(){
- const [tab]=await chrome.tabs.query({active:true,currentWindow:true});if(!tab?.id||!isChatGPTTab(tab))throw Error('Tu es sur une autre page. Sélectionne un onglet chatgpt.com puis relance l’analyse.');
- const result=await chrome.scripting.executeScript({target:{tabId:tab.id},files:['scanner.js']});return result?.[0]?.result||{entries:[],headingsSeen:[]};
-}
-function protectEntry(e,source){if(!store.protected.some(x=>x.id===e.id))store.protected.push({id:e.id,title:e.title,source})}
-async function scan(protectOnly){
- try{
-  if(!(await updatePageHint()))return;
-  const result=await getPage();const entries=result.entries||[];const protectedNow=entries.filter(e=>e.projectRoute||sections(e).includes('projects')||sections(e).includes('pinned'));
-  for(const e of protectedNow)protectEntry(e,e.projectRoute?'project-route':sections(e).includes('projects')?'projects':'pinned');
-  if(!protectOnly){for(const e of entries){const previous=store.entries[e.id];store.entries[e.id]={...previous,...e,sections:[...new Set([...(previous?.sections||[]),...sections(e)])],projectRoute:!!(previous?.projectRoute||e.projectRoute),firstObserved:previous?.firstObserved||result.capturedAt,lastObserved:result.capturedAt,confirmedDate:previous?.confirmedDate||null}}store.lastScan=result.capturedAt;}
-  await save();render();
-  if(entries.length===0){
-   message(`Aucune conversation détectée (liens visibles : ${result.detectedLinks||0}). Vérifie l’onglet ChatGPT, l’ouverture de la barre latérale et les sections affichées. Ce résultat ne signifie PAS que Recents est vide. Aucun élément supprimé.`);
-  } else {
-   message(`${entries.length} conversations relevées (${result.detectedLinks||0} liens); ${protectedNow.length} protections visibles. Sections : ${result.headingsSeen?.join(', ')||'non reconnues'}. Aucun élément supprimé.`);
+  const list=Object.values(store.entries || {}).sort((a,b)=>{
+    if($('sorting').value==='name')return String(a.title||'').localeCompare(String(b.title||''));
+    const first=daysOf(a.confirmedDate),second=daysOf(b.confirmedDate);
+    return (second??-1)-(first??-1)||String(a.title||'').localeCompare(String(b.title||''));
+  });
+  const results=$('results');results.replaceChildren();
+  const tally={};
+  for(const e of list){
+    const state=assessment(e);tally[state.key]=(tally[state.key]||0)+1;
+    const item=document.createElement('div');item.className='item';
+    const title=document.createElement('strong');title.textContent=e.title || e.id;
+    const status=document.createElement('div');status.className='muted';status.textContent=sections(e).join(' / ')+' · '+state.label;
+    const identifier=document.createElement('div');identifier.className='mono';identifier.textContent=e.id;
+    const label=document.createElement('label');label.textContent=t('last')+' ';
+    const input=document.createElement('input');input.type='date';input.max=new Date().toISOString().slice(0,10);input.value=e.confirmedDate||'';
+    input.addEventListener('change',async()=>{
+      if(input.value && (Date.parse(input.value)>Date.now() || !Number.isFinite(Date.parse(input.value)))){setStatus(t('dateInvalid'));return;}
+      e.confirmedDate=input.value || null;
+      await persist();render();
+    });label.appendChild(input);
+    const protect=document.createElement('button');protect.textContent=t('protectThis');protect.className='secondary';
+    protect.addEventListener('click',async()=>{saveProtection(e,'manual');await persist();render();});
+    item.append(title,status,identifier,label,protect);results.appendChild(item);
   }
- }catch(error){message('Échec de lecture : '+error.message)}
+  $('summary').textContent=t('summary')(list.length,store.protected.length,tally.review||0,tally.unknown||0,selectedDays());
 }
-$('scan').addEventListener('click',()=>scan(false));$('protect').addEventListener('click',()=>scan(true));$('age').addEventListener('change',async()=>{updateCustomVisibility();await chrome.storage.local.set({agePref:$('age').value});render()});
-$('customDays').addEventListener('change',async()=>{await chrome.storage.local.set({customDaysPref:$('customDays').value});render()});
+function translate(){
+  document.documentElement.lang=language;
+  const fields={readOnlyNotice:'readonly',headingScan:'scanTitle',scanHelp:'scanHelp',scan:'scan',
+    protect:'protect',headingAge:'ageTitle',ageLabel:'age',dateHelp:'dateHelp',sortLabel:'sort',
+    headingResults:'results',export:'export',clear:'clear',openChatGPT:'open'};
+  for(const [element,key] of Object.entries(fields))$(element).textContent=t(key);
+  $('age').querySelector('option[value="custom"]').textContent=t('custom');
+  $('sorting').querySelector('option[value="inactivity"]').textContent=t('inactivity');
+  $('sorting').querySelector('option[value="name"]').textContent=t('name');
+  $('customDays').setAttribute('aria-label',language==='fr'?'Nombre personnalisé de jours':'Custom number of days');
+  for(const opt of $('age').options)if(opt.value!=='custom')opt.textContent=opt.value+' '+t('day');
+  render();
+}
+async function activeChatGPTTab(){
+  const tabs=await api.tabs.query({active:true,currentWindow:true});
+  return tabs[0] && isChatGPT(tabs[0]) ? tabs[0] : null;
+}
+async function updateActiveTab(){
+  const tab=await activeChatGPTTab();
+  $('pageHint').textContent=tab?t('pageOk'):t('pageWrong');
+  $('openChatGPT').hidden=Boolean(tab);
+  $('scan').disabled=!tab;$('protect').disabled=!tab;
+  return tab;
+}
+function saveProtection(e,source){
+  const id=canonicalId(e.id);
+  if(!store.protected.some(x=>x.id===id))store.protected.push({id,title:e.title||'',source});
+}
+async function scan(onlyProtections){
+  if(!ready)return;
+  try {
+    const tab=await updateActiveTab();if(!tab)return;
+    const res=await api.scripting.executeScript({target:{tabId:tab.id},files:['scanner.js']});
+    const data=res?.[0]?.result;
+    if(!data || !Array.isArray(data.entries))throw new Error('No scan response.');
+    let numProtected=0;
+    for(const e of data.entries){
+      if(e.projectRoute || sections(e).includes('projects') || sections(e).includes('pinned')){
+        saveProtection(e,'visible');numProtected++;
+      }
+      if(!onlyProtections){
+        const id=canonicalId(e.id),previous=store.entries[id];
+        store.entries[id]={...previous,...e,id,
+          sections:[...new Set([...(previous?.sections||[]),...sections(e)])],
+          projectRoute:Boolean(previous?.projectRoute||e.projectRoute),
+          firstObserved:previous?.firstObserved||data.capturedAt,
+          lastObserved:data.capturedAt,
+          confirmedDate:previous?.confirmedDate||null};
+      }
+    }
+    if(!onlyProtections)store.lastScan=data.capturedAt;
+    await persist();render();
+    setStatus(onlyProtections?t('protectDone')(numProtected):data.entries.length?t('scanDone')(data.entries.length):t('empty'));
+  }catch(e){setStatus(t('error')+String(e?.message||e));}
+}
+
+$('openChatGPT').addEventListener('click',async()=>{
+  const tabs=await api.tabs.query({url:'https://chatgpt.com/*'});
+  if(tabs.length){
+    const tab=tabs[0];
+    if(tab.windowId!==undefined)await api.windows.update(tab.windowId,{focused:true});
+    await api.tabs.update(tab.id,{active:true});
+  }else await api.tabs.create({url:'https://chatgpt.com/'});
+});
+$('scan').addEventListener('click',()=>scan(false));
+$('protect').addEventListener('click',()=>scan(true));
+$('age').addEventListener('change',async()=>{
+  $('customDays').hidden=$('age').value!=='custom';
+  await api.storage.local.set({agePref:$('age').value});render();
+});
+$('customDays').addEventListener('change',async()=>{await api.storage.local.set({customDaysPref:$('customDays').value});render();});
 $('sorting').addEventListener('change',render);
-$('export').addEventListener('click',()=>{
- const rows=Object.values(store.entries).map(e=>({...e,assessment:dateStatus(e)}));
- const report={generatedAt:new Date().toISOString(),inactivityDays:selectedAge(),mode:'inventory_only_no_deletion',protected:store.protected,entries:rows,warning:'Review candidate is not verified safe to delete. Project membership may be unknown. Never delete automatically.'};
- const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
- chrome.downloads.download({url,filename:'recents-guard-rapport.json',saveAs:true},()=>{setTimeout(()=>URL.revokeObjectURL(url),15000)});
-});
-$('clear').addEventListener('click',async()=>{if(!confirm('Effacer uniquement l’inventaire local de l’extension ? Aucun chat ChatGPT ne sera modifié.'))return;store=empty();await save();render();message('Inventaire local vidé.')});
-chrome.storage.local.get(['recentsGuard','agePref','customDaysPref'],v=>{
- store=v.recentsGuard||empty();
- if(v.customDaysPref)$('customDays').value=v.customDaysPref;
- if(v.agePref && [...$('age').options].some(o=>o.value===v.agePref))$('age').value=v.agePref;
- updateCustomVisibility();render();
-});
-
-// UI translation is presentation-only; local chat snapshots remain unchanged.
 $('language').addEventListener('change',async()=>{
- await chrome.storage.local.set({languagePref:$('language').value});
- translateVisibleUI($('language').value);render();updatePageHint().catch(()=>{});
+  language=$('language').value==='en'?'en':'fr';
+  await api.storage.local.set({languagePref:language});translate();await updateActiveTab();setStatus(t('ready'));
 });
-chrome.storage.local.get(['languagePref'], data=>{
- $('language').value=data.languagePref==='en'?'en':'fr';
- translateVisibleUI($('language').value);
+$('export').addEventListener('click',async()=>{
+  try {
+    if(!Object.keys(store.entries).length){setStatus(t('exportEmpty'));return;}
+    const report={generatedAt:new Date().toISOString(),inactivityDays:selectedDays(),mode:'inventory_only_no_deletion',
+      protected:store.protected,entries:Object.values(store.entries).map(e=>({...e,assessment:assessment(e)})),
+      warning:'Project membership and dates may be unknown. This report does not identify chats safe to delete.'};
+    const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    try{await api.downloads.download({url,filename:'chatgpt-recents-guard-report.json',saveAs:true});setStatus(t('exportDone'));}
+    finally{setTimeout(()=>URL.revokeObjectURL(url),60000);}
+  }catch(e){setStatus(t('exportError')+String(e?.message||e));}
 });
-
-updatePageHint().catch(error=>message('Statut de l’onglet indisponible : '+error.message));
+$('clear').addEventListener('click',async()=>{
+  if(!confirm(t('confirm')))return;
+  store=migrate(null);await persist();render();setStatus(t('cleared'));
+});
+(async()=>{
+  try {
+    const data=await api.storage.local.get(['recentsGuard','agePref','customDaysPref','languagePref']);
+    store=migrate(data.recentsGuard);language=data.languagePref==='en'?'en':'fr';
+    $('language').value=language;
+    if(data.agePref && [...$('age').options].some(x=>x.value===data.agePref))$('age').value=data.agePref;
+    if(data.customDaysPref)$('customDays').value=data.customDaysPref;
+    $('customDays').hidden=$('age').value!=='custom';
+    ready=true;translate();setStatus(t('ready'));
+    await updateActiveTab();
+  }catch(e){setStatus(t('tabError')+String(e?.message||e));}
+})();

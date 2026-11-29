@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "ChatGPT Recents Guard",
-  "version": "0.6.3",
-  "description": "Review recent conversations, keep project and pinned chats protected, and filter by manually verified inactivity. Read-only.",
+  "version": "0.7.0",
+  "description": "Review visible ChatGPT chats, protect pinned and project conversations, and export a local inventory. Read-only.",
   "permissions": [
     "activeTab",
+    "tabs",
     "scripting",
     "storage",
     "downloads"
@@ -27,6 +28,7 @@
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
     "48": "icons/icon-48.png",
-    "128": "icons/icon-128.png"
+    "128": "icons/icon-128.png",
+    "64": "icons/icon-64.png"
   }
 }

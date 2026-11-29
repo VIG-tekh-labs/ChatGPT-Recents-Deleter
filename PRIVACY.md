@@ -1,17 +1,5 @@
 # Privacy / Confidentialité
 
-**English**
+The extension reads only visible conversation-link metadata in the ChatGPT sidebar when a user initiates a scan: title, URL/identifier and visually inferred sidebar section. It does not read conversation message content, transmit inventory data to a developer server, or modify any chat. Local extension storage records inventory, protected identifiers and manually entered dates. The optional JSON export is a user-controlled local file and may reveal sensitive chat titles and identifiers. Clearing inventory removes only this extension's stored records.
 
-Recents Guard reads visible conversation-link metadata (titles, identifiers and sidebar section) from the active supported website tab when the user starts a scan. It does not access message contents or external accounts.
-
-Data is stored using the browser's local extension storage. Nothing is uploaded to a developer-operated server. Exporting a report creates a JSON file chosen by the user; that report may disclose private conversation titles and IDs. The **Clear local inventory** button only clears extension data, not conversations.
-
-The website may change its layout without notice, causing incomplete scans. A detected title or section is not sufficient proof of project independence. Last-activity dates are user-supplied, not inferred by the extension.
-
-**Français**
-
-Recents Guard lit uniquement les métadonnées des liens de conversations visibles (titres, identifiants et section de la barre latérale) lorsque l'utilisateur lance une analyse. Elle ne lit pas les messages.
-
-Les données restent dans le stockage local de l'extension ; aucun envoi vers un serveur exploité par l'éditeur. Les rapports JSON exportés peuvent révéler des titres et identifiants confidentiels. **Effacer l'inventaire local** n'efface aucune conversation du compte.
-
-La détection peut être incomplète. Une section ou un titre ne prouve pas qu'une conversation est indépendante des projets. Les dates de dernière activité sont saisies par l'utilisateur après vérification.
+L'extension lit uniquement les métadonnées des liens de conversations visibles dans la barre latérale de ChatGPT lors d'une analyse lancée par l'utilisateur (titre, identifiant/URL et rubrique déduite de l'affichage). Elle ne lit pas le contenu des messages, n'envoie rien vers un serveur de l'éditeur et ne modifie aucune conversation. Les identifiants protégés et dates saisies sont conservés localement. Le rapport JSON, exporté à la demande, peut contenir des données confidentielles. Effacer l'inventaire ne touche pas aux conversations ChatGPT.
