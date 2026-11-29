@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.4-beta.1
+- Read explicit sidebar update timestamps where present; exclude unavailable timestamps.
+- Limit candidates to the current scan and show missing-date count.
+- Link candidates to native ChatGPT management; no automatic deletion.
+- Experimental, live testing required.
+
 ## 0.9.3
 - Harden browser language initialization and clarify permanent installation and missing-file recovery.
 - No deletion: reliable activity timestamps and complete project membership remain unavailable.

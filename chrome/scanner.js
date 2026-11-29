@@ -42,7 +42,11 @@
     }
     const title = String(a.innerText || a.getAttribute('aria-label') || a.textContent || '').replace(/\s+/g,' ').trim().slice(0,240);
     if (!title || /^(skip to (main )?content|aller au contenu|passer au contenu)$/i.test(title) || a.hash) continue;
-    links.push({a,route,url:url.origin + url.pathname,title});
+    const row=a.closest('[data-conversation-id],li')||a;
+    const raw=row.getAttribute('data-updated-at')||row.getAttribute('data-update-time')||a.getAttribute('data-updated-at');
+    const ms=raw && (/^\d{10,13}$/.test(raw)?Number(raw)*(raw.length===10?1000:1):Date.parse(raw));
+    const updatedAt=Number.isFinite(ms)&&ms>0&&ms<=Date.now()?new Date(ms).toISOString():null;
+    links.push({a,route,url:url.origin + url.pathname,title,updatedAt});
   }
 
   // Evaluate headings in DOM order. Nested "Recents" buttons also count as
@@ -84,10 +88,11 @@
         const {id,projectRoute} = link.route;
         const section = projectRoute ? 'projects' : currentSection;
         const existing = records.get(id) || {
-          id, title:link.title, url:link.url, sections:[], projectRoute:false
+          id, title:link.title, url:link.url, sections:[], projectRoute:false, updatedAt:null
         };
         if (!existing.sections.includes(section)) existing.sections.push(section);
         existing.projectRoute ||= projectRoute;
+        if(link.updatedAt && (!existing.updatedAt || link.updatedAt>existing.updatedAt))existing.updatedAt=link.updatedAt;
         // Prefer a non-project route when both project and Recents link to same chat.
         if (!projectRoute && existing.url.includes('/g/')) existing.url = link.url;
         records.set(id, existing);

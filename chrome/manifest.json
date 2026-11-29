@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ChatGPT Recents Guard",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "description": "Review visible ChatGPT chats, protect pinned and project conversations, and export a local inventory. Read-only.",
   "permissions": [
     "activeTab",
@@ -30,5 +30,6 @@
     "48": "icons/icon-48.png",
     "64": "icons/icon-64.png",
     "128": "icons/icon-128.png"
-  }
+  },
+  "version_name": "0.9.4-beta.1"
 }

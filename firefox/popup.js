@@ -143,18 +143,20 @@ function assessment(e){
   const reason=protectedReason(e);
   if(reason)return {key:'protected',label:t('protected')+reason};
   if(!sections(e).includes('recents') || sections(e).includes('unknown'))return {key:'other',label:t('other')};
-  const days=daysOf(e.confirmedDate);
+  const days=daysOf(e.updatedAt);
   if(days===null)return {key:'unknown',label:t('unknown')};
   return days>=selectedDays()?{key:'review',label:t('review')}:{key:'recent',label:t('recent')};
 }
 function render(){
   const list=Object.values(store.entries||{}).filter(e=>! /^(skip to (main )?content|aller au contenu|passer au contenu)$/i.test(e.title||''));
-  const candidates=list.filter(e=>assessment(e).key==='review');
+  const candidates=list.filter(e=>e.lastObserved===store.lastScan && assessment(e).key==='review');
   const results=$('results');results.replaceChildren();
   $('summary').textContent=!store.lastScan ? '' : (language==='fr' ? candidates.length+' conversation(s) à vérifier' : candidates.length+' conversation(s) to review');
+  const unknown=list.filter(e=>e.lastObserved===store.lastScan && assessment(e).key==='unknown').length;
+  if(store.lastScan && unknown) $('summary').textContent += language==='fr'?' · '+unknown+' sans date disponible':' · '+unknown+' missing activity date';
   for(const e of candidates){
     const row=document.createElement('div');row.className='item';
-    row.textContent=e.title||e.id;results.appendChild(row);
+    const link=document.createElement('a');link.textContent=e.title||e.id;link.href='https://chatgpt.com'+e.id;link.target='_blank';link.rel='noopener noreferrer';row.appendChild(link);results.appendChild(row);
   }
 }
 function translate(){
@@ -172,7 +174,7 @@ function translate(){
   $('scan').textContent=language==='fr'?'Analyser':'Scan';
   $('projectRule').textContent=language==='fr'?'Tous les projets et leur contenu : conservation obligatoire':'All projects and their contents: always keep';
   $('pinnedRule').textContent=language==='fr'?'Toutes les conversations épinglées : conservation obligatoire':'All pinned chats: always keep';
-  $('readOnlyNotice').textContent=language==='fr'?'Suppression indisponible : dates et appartenance aux projets non vérifiées.':'Deletion unavailable: dates and project membership not verified.';
+  $('readOnlyNotice').textContent=language==='fr'?'Bêta : ouvre les candidats pour vérifier leur statut et utiliser le menu de suppression de ChatGPT.':'Beta: open candidates to verify their status and use ChatGPT’s delete menu.';
   $('dateHelp').textContent=language==='fr'?'Les dates indisponibles sont ignorées. Aucune saisie nécessaire.':'Unavailable dates are skipped. No manual input needed.';
   $('headingResults').textContent=language==='fr'?'Conversations':'Conversations';
   render();
@@ -225,7 +227,7 @@ async function scan(onlyProtections){
           projectRoute:Boolean(previous?.projectRoute||e.projectRoute),
           firstObserved:previous?.firstObserved||data.capturedAt,
           lastObserved:data.capturedAt,
-          confirmedDate:previous?.confirmedDate||null};
+          confirmedDate:previous?.confirmedDate||null, updatedAt:e.updatedAt||null};
       }
     }
     if(!onlyProtections)store.lastScan=data.capturedAt;
