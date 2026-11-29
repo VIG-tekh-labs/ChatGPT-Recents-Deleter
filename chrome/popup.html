@@ -31,12 +31,12 @@
     .mono{font:11px ui-monospace,monospace;color:#b0bfd4;word-break:break-all}
     #results:empty::after{content:'Aucune conversation enregistrée pour le moment.';color:#bdcbe0;font-size:12px}
     #summary{margin-top:8px}
-  </style>
+  [hidden]{display:none!important} details{margin-top:14px} summary{cursor:pointer;color:#bdcbe0}.item{display:flex;align-items:center;justify-content:space-between;gap:8px}.item strong{margin:0}.item button{padding:5px 8px;font-size:11px}.group{margin:14px 0 4px;color:#86e1c4;font-size:12px} </style>
 </head>
 <body>
   <header>
     <img src="icons/icon-48.png" width="48" height="48" alt="Recents Guard">
-    <div><h1>ChatGPT Recents Guard</h1><div class="tag">v0.7.2 · VIG-tekh-labs</div></div>
+    <div><h1>ChatGPT Recents Guard</h1><div class="tag">v0.8.0 · VIG-tekh-labs</div></div>
   </header>
   <label for="language" class="muted">Langue / Language
     <select id="language"><option value="fr">Français</option><option value="en">English</option></select>
@@ -45,35 +45,18 @@
   <div class="alert" id="pageHint" role="status">Vérification de l’onglet…</div>
   <div class="buttons"><button id="openChatGPT" class="secondary" hidden>Ouvrir ChatGPT</button></div>
 
-  <h2 id="headingScan">1. Analyser les conversations</h2>
-  <p class="muted" id="scanHelp">Ouvre les sections « Épinglés », « Projets » et « Recents » de ChatGPT, puis analyse les liens visibles. Les éléments absents restent inconnus.</p>
-  <div class="buttons">
-    <button id="scan">Analyser les conversations visibles</button>
-    <button id="protect" class="secondary">Enregistrer les protections</button>
-  </div>
+  <div class="buttons"><button id="scan">Actualiser</button><button id="protect" class="secondary" hidden>Enregistrer les protections</button></div>
   <p id="status" class="muted" role="status" aria-live="polite">Initialisation…</p>
 
-  <h2 id="headingAge">2. Filtrer par dernière activité vérifiée</h2>
   <label><span id="ageLabel">Inactivité minimale :</span>
-    <select id="age">
-      <option value="7">7 jours</option><option value="14">14 jours</option><option value="30" selected>30 jours</option>
-      <option value="60">60 jours</option><option value="90">90 jours</option><option value="180">180 jours</option>
-      <option value="custom">Autre…</option>
-    </select>
+    <select id="age"><option value="7">7 jours</option><option value="14">14 jours</option><option value="30" selected>30 jours</option><option value="60">60 jours</option><option value="90">90 jours</option><option value="180">180 jours</option><option value="custom">Autre…</option></select>
     <input id="customDays" type="number" min="1" max="3650" value="30" hidden aria-label="Nombre personnalisé de jours">
-  </label>
-  <p class="muted" id="dateHelp">ChatGPT ne fournit pas nécessairement la date de dernière activité dans la barre latérale. Seules les dates confirmées manuellement sont utilisées.</p>
-  <label><span id="sortLabel">Trier par :</span>
-    <select id="sorting"><option value="inactivity">Inactivité</option><option value="name">Nom</option></select>
-  </label>
+  </label><p class="muted" id="dateHelp"></p><select id="sorting" hidden><option value="inactivity">Inactivité</option><option value="name">Nom</option></select>
   <p id="summary" class="muted" aria-live="polite"></p>
 
-  <h2 id="headingResults">3. Inventaire</h2>
+  <h2 id="headingResults">Conversations</h2>
   <div id="results"></div>
-  <div class="buttons">
-    <button id="export" class="secondary">Exporter JSON</button>
-    <button id="clear" class="secondary">Effacer l'inventaire local</button>
-  </div>
+  <details><summary id="advancedLabel">Options avancées</summary><div class="buttons"><button id="export" class="secondary">Exporter JSON</button><button id="clear" class="secondary">Effacer l'inventaire local</button></div></details>
   <script src="popup.js"></script>
 </body>
 </html>

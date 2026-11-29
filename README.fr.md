@@ -1,24 +1,15 @@
-# ChatGPT Recents Deleter — Guide français
+# ChatGPT Recents Deleter — v0.8.0
 
-**Version 0.7.2 pour Chrome, Chromium et Firefox — VIG-tekh-labs**
+Interface simplifiée : inventaire automatique, un seul délai, groupes repliables et aucune date à saisir. Les dates inconnues et appartenances incertaines restent exclues. Lecture seule, sans suppression.
+
+
+**version 0.8.0 pour Chrome, Chromium et Firefox — VIG-tekh-labs**
 
 **Attention : cette version fonctionne en lecture seule. Elle ne supprime pas encore les conversations.** Un chat des Recents peut également appartenir à un projet. L'extension ne dispose pas d'une preuve fiable permettant de le supprimer automatiquement sans risque.
 
-## Dernière version disponible : 0.7.2
+## Installation
 
-- [**Pack COMPLET — Chrome + Firefox 0.7.2**](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/raw/refs/heads/main/dist/ChatGPT-Recents-Deleter-COMPLET-Chrome-Firefox-v0.7.2.zip)
-- [**Chrome / Chromium 0.7.2**](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/raw/refs/heads/main/dist/chatgpt-recents-guard-chrome-v0.7.2.zip)
-- [**Firefox 0.7.2**](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/raw/refs/heads/main/dist/chatgpt-recents-guard-firefox-v0.7.2.zip)
-
-Chaque navigateur dispose de son dossier dédié. **Les extensions téléchargées hors boutique ne se mettent pas à jour automatiquement.**
-
-## Téléchargements
-
-- **Archive complète** : `ChatGPT-Recents-Deleter-COMPLET-Chrome-Firefox-v0.7.2.zip` (les deux dossiers `Chrome/` et `Firefox/`).
-- **Chrome uniquement** : `chatgpt-recents-guard-chrome-v0.7.2.zip`.
-- **Firefox uniquement** : `chatgpt-recents-guard-firefox-v0.7.2.zip`.
-
-Dans GitHub, les archives sont dans le dossier `dist/`. Les fichiers sources restent dans `chrome/` et `firefox/`.
+Télécharger le dépôt complet depuis Code → Download ZIP, puis choisir `chrome/` ou `firefox/`.
 
 ## Diagnostic et analyse automatique
 
@@ -37,7 +28,7 @@ Une barre latérale fermée ou une section non affichée peut donner un inventai
 
 ## Mise à jour Chrome / Chromium sans Chrome Web Store
 
-1. Décompresse le fichier `chatgpt-recents-guard-chrome-v0.7.2.zip`.
+1. Décompresse le fichier ``chrome/` (source folder)`.
 2. Ouvre `chrome://extensions` et active le **Mode développeur**.
 3. **Pour conserver l'inventaire existant :** sauvegarde d'abord le dossier où la version précédente est installée, puis remplace les fichiers de ce même dossier par les nouveaux fichiers. Clique sur **Actualiser** (la flèche circulaire) sur la carte de l'extension.
 4. Pour une nouvelle installation, clique sur **Charger l'extension non empaquetée** et sélectionne le dossier décompressé qui contient directement `manifest.json`.
@@ -48,7 +39,7 @@ Une barre latérale fermée ou une section non affichée peut donner un inventai
 
 ## Mise à jour Firefox hors catalogue Mozilla
 
-1. Décompresse `chatgpt-recents-guard-firefox-v0.7.2.zip`.
+1. Décompresse ``firefox/` (source folder)`.
 2. Ouvre `about:debugging#/runtime/this-firefox`.
 3. Clique sur **Charger un module complémentaire temporaire** et sélectionne **`manifest.json`** dans le dossier Firefox.
 4. Si la version précédente est encore chargée depuis ce même dossier, remplace ses fichiers puis utilise **Recharger** dans `about:debugging`.

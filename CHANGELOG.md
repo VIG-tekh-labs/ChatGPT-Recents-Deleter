@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+- Simplified popup, automatic scan, grouped results and no individual date inputs.
+- Advanced controls collapsed by default; unknown dates stay excluded.
+- Read-only behavior unchanged.
+
 ## 0.7.2
 - Automatically scan the current ChatGPT sidebar when the extension popup opens.
 - Distinguish pre-scan state from an actual empty scan, and show scan diagnostics.

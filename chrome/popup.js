@@ -148,43 +148,44 @@ function assessment(e){
   return days>=selectedDays()?{key:'review',label:t('review')}:{key:'recent',label:t('recent')};
 }
 function render(){
-  const list=Object.values(store.entries || {}).sort((a,b)=>{
-    if($('sorting').value==='name')return String(a.title||'').localeCompare(String(b.title||''));
-    const first=daysOf(a.confirmedDate),second=daysOf(b.confirmedDate);
-    return (second??-1)-(first??-1)||String(a.title||'').localeCompare(String(b.title||''));
-  });
+  const list=Object.values(store.entries || {});
   const results=$('results');results.replaceChildren();
-  const tally={};
-  for(const e of list){
-    const state=assessment(e);tally[state.key]=(tally[state.key]||0)+1;
-    const item=document.createElement('div');item.className='item';
-    const title=document.createElement('strong');title.textContent=e.title || e.id;
-    const status=document.createElement('div');status.className='muted';status.textContent=sections(e).join(' / ')+' · '+state.label;
-    const identifier=document.createElement('div');identifier.className='mono';identifier.textContent=e.id;
-    const label=document.createElement('label');label.textContent=t('last')+' ';
-    const input=document.createElement('input');input.type='date';input.max=new Date().toISOString().slice(0,10);input.value=e.confirmedDate||'';
-    input.addEventListener('change',async()=>{
-      if(input.value && (Date.parse(input.value)>Date.now() || !Number.isFinite(Date.parse(input.value)))){setStatus(t('dateInvalid'));return;}
-      e.confirmedDate=input.value || null;
-      await persist();render();
-    });label.appendChild(input);
-    const protect=document.createElement('button');protect.textContent=t('protectThis');protect.className='secondary';
-    protect.addEventListener('click',async()=>{saveProtection(e,'manual');await persist();render();});
-    item.append(title,status,identifier,label,protect);results.appendChild(item);
+  const groups={protected:[],review:[],unknown:[],recent:[],other:[]};
+  for(const e of list)groups[assessment(e).key].push(e);
+  const labels=language==='fr'?{protected:'Protégées',review:'À examiner',unknown:'Date inconnue — conservées',recent:'Récentes — conservées',other:'Section inconnue — conservées'}:{protected:'Protected',review:'Review candidates',unknown:'Unknown date — kept',recent:'Recent — kept',other:'Unknown section — kept'};
+  for(const key of ['review','protected','unknown','recent','other']){
+    if(!groups[key].length)continue;
+    const block=document.createElement('details');
+    block.open=key==='review';
+    const summary=document.createElement('summary');summary.className='group';summary.textContent=labels[key]+' ('+groups[key].length+')';block.appendChild(summary);
+    for(const e of groups[key].sort((a,b)=>String(a.title).localeCompare(String(b.title)))){
+      const row=document.createElement('div');row.className='item';
+      const title=document.createElement('strong');title.textContent=e.title||e.id;row.appendChild(title);
+      if(key!=='protected'){
+        const button=document.createElement('button');button.className='secondary';button.textContent=language==='fr'?'Protéger':'Protect';
+        button.addEventListener('click',async()=>{saveProtection(e,'manual');await persist();render();});row.appendChild(button);
+      }
+      block.appendChild(row);
+    }
+    results.appendChild(block);
   }
-  $('summary').textContent=(!store.lastScan && !list.length) ? t('notScanned') : t('summary')(list.length,store.protected.length,tally.review||0,tally.unknown||0,selectedDays());
+  $('summary').textContent=(!store.lastScan&&!list.length)?t('notScanned'):(language==='fr'?`${list.length} détectées · ${groups.protected.length} protégées · ${groups.review.length} à examiner`:`${list.length} found · ${groups.protected.length} protected · ${groups.review.length} to review`);
 }
 function translate(){
   document.documentElement.lang=language;
   const fields={readOnlyNotice:'readonly',headingScan:'scanTitle',scanHelp:'scanHelp',scan:'scan',
     protect:'protect',headingAge:'ageTitle',ageLabel:'age',dateHelp:'dateHelp',sortLabel:'sort',
     headingResults:'results',export:'export',clear:'clear',openChatGPT:'open'};
-  for(const [element,key] of Object.entries(fields))$(element).textContent=t(key);
+  for(const [element,key] of Object.entries(fields))if($(element))$(element).textContent=t(key);
   $('age').querySelector('option[value="custom"]').textContent=t('custom');
   $('sorting').querySelector('option[value="inactivity"]').textContent=t('inactivity');
   $('sorting').querySelector('option[value="name"]').textContent=t('name');
   $('customDays').setAttribute('aria-label',language==='fr'?'Nombre personnalisé de jours':'Custom number of days');
   for(const opt of $('age').options)if(opt.value!=='custom')opt.textContent=opt.value+' '+t('day');
+  $('advancedLabel').textContent=language==='fr'?'Options avancées':'Advanced options';
+  $('scan').textContent=language==='fr'?'Actualiser':'Refresh';
+  $('dateHelp').textContent=language==='fr'?'Les dates indisponibles sont ignorées. Aucune saisie nécessaire.':'Unavailable dates are skipped. No manual input needed.';
+  $('headingResults').textContent=language==='fr'?'Conversations':'Conversations';
   render();
 }
 async function activeChatGPTTab(){
