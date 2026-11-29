@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.5-beta.1
+- Cache ancestor visibility and avoid layout checks for unrelated elements.
+- Bound scan, storage and active-tab operations with timeouts.
+- Do not display old candidate counts while scanning or after a failed scan.
+- Explicit missing-date count; no automatic deletion.
+
 ## 0.9.4-beta.1
 - Read explicit sidebar update timestamps where present; exclude unavailable timestamps.
 - Limit candidates to the current scan and show missing-date count.

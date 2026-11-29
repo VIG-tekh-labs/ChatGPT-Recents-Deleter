@@ -6,6 +6,8 @@ let store = { protected: [], entries: {}, lastScan: null };
 let language = 'fr';
 let ready = false;
 let scanning = false;
+let scanComplete = false;
+function bounded(p, ms=12000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(language==='fr'?'Délai dépassé. Relancez l’analyse.':'Scan timed out. Please retry.')),ms);})]).finally(()=>clearTimeout(timer));}
 
 const messages = {
   fr: {
@@ -118,7 +120,7 @@ function migrate(raw){
   }
   return next;
 }
-function persist(){ return api.storage.local.set({recentsGuard:store}); }
+function persist(){ return bounded(api.storage.local.set({recentsGuard:store})); }
 function setStatus(value){$('status').textContent=value;}
 function sections(e){return Array.isArray(e.sections)?e.sections:[e.section||'unknown'];}
 function protectedReason(e){
@@ -148,11 +150,12 @@ function assessment(e){
   return days>=selectedDays()?{key:'review',label:t('review')}:{key:'recent',label:t('recent')};
 }
 function render(){
+  if(!scanComplete){$('summary').textContent='';$('results').replaceChildren();return;}
   const list=Object.values(store.entries||{}).filter(e=>! /^(skip to (main )?content|aller au contenu|passer au contenu)$/i.test(e.title||''));
   const candidates=list.filter(e=>e.lastObserved===store.lastScan && assessment(e).key==='review');
   const results=$('results');results.replaceChildren();
   $('summary').textContent=!store.lastScan ? '' : (language==='fr' ? candidates.length+' conversation(s) à vérifier' : candidates.length+' conversation(s) to review');
-  const unknown=list.filter(e=>e.lastObserved===store.lastScan && assessment(e).key==='unknown').length;
+  const unknown=list.filter(e=>e.lastObserved===store.lastScan && !protectedReason(e) && daysOf(e.updatedAt)===null).length;
   if(store.lastScan && unknown) $('summary').textContent += language==='fr'?' · '+unknown+' sans date disponible':' · '+unknown+' missing activity date';
   for(const e of candidates){
     const row=document.createElement('div');row.className='item';
@@ -180,7 +183,7 @@ function translate(){
   render();
 }
 async function activeChatGPTTab(){
-  const tabs=await api.tabs.query({active:true,currentWindow:true});
+  const tabs=await bounded(api.tabs.query({active:true,currentWindow:true}));
   return tabs[0] && isChatGPT(tabs[0]) ? tabs[0] : null;
 }
 async function updateActiveTab(){
@@ -196,13 +199,13 @@ function saveProtection(e,source){
 }
 async function scan(onlyProtections){
   if(!ready || scanning)return;
-  scanning=true;
+  scanning=true;scanComplete=false;$('summary').textContent='';$('results').replaceChildren();
   $('scan').disabled=true;$('protect').disabled=true;
   setStatus(t('scanning'));
   try {
-    const tab=await updateActiveTab();if(!tab){setStatus(t('pageWrong'));return;}
+    const tab=await updateActiveTab();$('scan').disabled=true;if(!tab){setStatus(t('pageWrong'));return;}
     const runSidebarScan=async()=>{
-      const res=await api.scripting.executeScript({target:{tabId:tab.id},files:['scanner.js']});
+      const res=await bounded(api.scripting.executeScript({target:{tabId:tab.id},files:['scanner.js']}));
       const response=res?.[0]?.result;
       if(!response || !Array.isArray(response.entries))throw new Error('No scan response.');
       return response;
@@ -231,10 +234,10 @@ async function scan(onlyProtections){
       }
     }
     if(!onlyProtections)store.lastScan=data.capturedAt;
-    await persist();render();
+    await persist();scanComplete=true;render();
     const details=t('scanDetail')(data.headingsSeen||[],data.detectedLinks||0);
     const outcome=onlyProtections?t('protectDone')(numProtected):data.entries.length?t('scanDone')(data.entries.length):t('noVisibleLinks')(data.candidateAnchors||0);
-    setStatus(data.entries.length ? (language==='fr'?'Analyse terminée. Dates inconnues conservées.':'Scan complete. Unknown dates retained.') : outcome); $('status').title=details;
+    setStatus(data.entries.length ? (language==='fr'?data.entries.length+' conversations détectées.':'Found '+data.entries.length+' conversations.') : outcome); $('status').title=details;
   }catch(e){setStatus(t('error')+String(e?.message||e));}
   finally {
     scanning=false;
@@ -278,7 +281,7 @@ $('clear').addEventListener('click',async()=>{
 });
 (async()=>{
   try {
-    const data=await api.storage.local.get(['recentsGuard','agePref','customDaysPref','languagePref']);
+    const data=await bounded(api.storage.local.get(['recentsGuard','agePref','customDaysPref','languagePref']));
     store=migrate(data.recentsGuard);language=(api.i18n?.getUILanguage?.()||navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en';
     
     if(data.agePref && [...$('age').options].some(x=>x.value===data.agePref))$('age').value=data.agePref;

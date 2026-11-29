@@ -1,4 +1,4 @@
-# ChatGPT Recents Deleter — v0.9.4-beta.1
+# ChatGPT Recents Deleter — v0.9.5-beta.1
 
 Extension indépendante VIG-tekh-labs, Chrome/Chromium et Firefox.
 

@@ -14,12 +14,17 @@
     if (!match || match[2].length < 8) return null;
     return { id: "/c/" + match[2], projectRoute: Boolean(match[1]) };
   };
+  const visibilityCache=new WeakMap();
+  const visibleStyle = element => {
+    if(!element || element.nodeType!==1)return true;
+    if(visibilityCache.has(element))return visibilityCache.get(element);
+    const s=getComputedStyle(element);
+    const ok=!element.hidden && element.getAttribute('aria-hidden')!=='true' && s.display!=='none' && s.visibility!=='hidden' && s.visibility!=='collapse' && visibleStyle(element.parentElement);
+    visibilityCache.set(element,ok);return ok;
+  };
   const isVisible = element => {
     if (!element?.isConnected || element.closest('template,[hidden],[aria-hidden="true"]')) return false;
-    for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
-      const style = getComputedStyle(node);
-      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;
-    }
+    if(!visibleStyle(element))return false;
     const rect = element.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0;
   };
@@ -82,7 +87,6 @@
     const linkByAnchor = new Map(links.filter(x=>root.contains(x.a)).map(x=>[x.a,x]));
     let currentSection = 'unknown';
     const visit = element => {
-      if (!isVisible(element)) return;
       const link = linkByAnchor.get(element);
       if (link) {
         const {id,projectRoute} = link.route;
@@ -100,8 +104,8 @@
       }
       if (element.closest('a[href]')) return;
       if (!element.matches('h1,h2,h3,h4,h5,h6,button,[role="heading"],[role="button"],[data-testid*="heading"],[data-testid*="section-header"]')) return;
-      const label = String(element.innerText || element.textContent || '').replace(/\s+/g,' ').trim();
-      if (label.length > 45) return;
+      const label = String(element.textContent || '').replace(/\s+/g,' ').trim();
+      if (label.length > 45 || !isVisible(element)) return;
       const section = sectionName(label);
       if (section) { currentSection=section; headingsSeen.add(section); }
     };
