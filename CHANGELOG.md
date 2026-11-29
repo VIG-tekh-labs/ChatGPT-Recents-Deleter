@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+- Package both Chrome/Chromium and Firefox in one clearly labelled ZIP with two separate install folders.
+- Keep single-browser ZIP packages for convenience.
+- Add visible French installation steps, checksums, and explicit offline installation instructions.
+- No change to the scanning algorithm or the read-only restriction.
+
 ## 0.7.0
 - Fixed conversation identity handling: a project route and a normal route now map to the same chat.
 - Reworked sidebar scanner to recognize section headings inside buttons and exclude main chat content.

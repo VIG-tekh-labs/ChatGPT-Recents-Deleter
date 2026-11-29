@@ -1,18 +1,22 @@
 # ChatGPT Recents Deleter — Recents Guard
 
-**Chrome / Chromium and Firefox extension (version 0.7.0)**  
+**Chrome / Chromium and Firefox extension (version 0.7.1)**  
 Publisher: **VIG-tekh-labs**  
 
 **Current status: read-only inventory. No chat deletion or automatic archival.** This is intentional: ChatGPT's sidebar does not reliably prove that a conversation does not belong to a project, and may not supply verified last-activity timestamps. The repository name describes the project's longer-term purpose, not an implemented deletion feature.
 
-## Latest version: **v0.7.0** (Chrome & Firefox)
+## Downloads — v0.7.1
 
-| Browser | Download |
-| --- | --- |
-| Chrome / Chromium | [Download Chrome / Chromium v0.7.0](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/raw/refs/heads/main/dist/chatgpt-recents-guard-chrome-v0.7.0.zip) |
-| Firefox | [Download Firefox v0.7.0](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/raw/refs/heads/main/dist/chatgpt-recents-guard-firefox-v0.7.0.zip) |
+**All-in-one (Chrome + Firefox)**: [Download combined ZIP](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/raw/refs/heads/main/dist/ChatGPT-Recents-Deleter-COMPLET-Chrome-Firefox-v0.7.1.zip).
 
-The archives are stored in [`dist/`](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/tree/main/dist). These are manual-installation ZIP archives, **not** Chrome Web Store or Mozilla Add-ons releases.
+- [Chrome / Chromium v0.7.1](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/raw/refs/heads/main/dist/chatgpt-recents-guard-chrome-v0.7.1.zip)
+- [Firefox v0.7.1](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/raw/refs/heads/main/dist/chatgpt-recents-guard-firefox-v0.7.1.zip)
+
+The combined ZIP contains separate `Chrome/` and `Firefox/` directories and a `LIRE_EN_PREMIER.txt` installation guide. Extract the archive before loading an extension in the browser.
+
+**Read-only release:** this version does not delete chats.
+
+Archives are stored in [`dist/`](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/tree/main/dist). Sources are in `chrome/` and `firefox/`.
 
 ## What works
 
@@ -29,7 +33,7 @@ Only visible links can be inventoried; virtualized, collapsed or undisplayed ite
 
 ## Install or update Chrome / Chromium without the Web Store
 
-1. Download `chatgpt-recents-guard-chrome-v0.7.0.zip` using the link above, and **extract** it into a permanent folder.
+1. Download `chatgpt-recents-guard-chrome-v0.7.1.zip` from the project release, and **extract** it into a permanent folder.
 2. In Chrome, open `chrome://extensions` and turn on **Developer mode**.
 3. If updating an unpacked installation, **preserve the existing installed folder** and replace its extension files with the contents of the new ZIP (first back up the folder). Click **Reload** on the existing extension's card. This normally preserves the unpacked extension ID and local inventory. Alternatively, remove the old version and use **Load unpacked**, selecting the folder that directly contains `manifest.json`; removing/reinstalling may lose extension-local data.
 4. Open the **puzzle-piece Extensions menu** in the browser toolbar and **pin Recents Guard** to make the icon permanently visible. Chrome normally hides unpinned extension icons by default.
@@ -39,7 +43,7 @@ Never select the ZIP directly when using Chrome's **Load unpacked**. The folder 
 
 ## Install or update Firefox without the Add-ons store
 
-1. Download the Firefox ZIP from the link above and extract `chatgpt-recents-guard-firefox-v0.7.0.zip` into a permanent folder.
+1. Extract `chatgpt-recents-guard-firefox-v0.7.1.zip` into a permanent folder.
 2. Open `about:debugging#/runtime/this-firefox`.
 3. Choose **Load Temporary Add-on** and select **`manifest.json`** from inside the extracted Firefox folder.
 4. If an older temporary version is loaded, replace its files in the same folder and press **Reload** on its debugging card; if needed, remove the old temporary add-on and load the new `manifest.json`.
