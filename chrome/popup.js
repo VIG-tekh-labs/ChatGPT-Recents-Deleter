@@ -5,6 +5,7 @@ const api = globalThis.browser || globalThis.chrome;
 let store = { protected: [], entries: {}, lastScan: null };
 let language = 'fr';
 let ready = false;
+let scanning = false;
 
 const messages = {
   fr: {
@@ -16,9 +17,13 @@ const messages = {
     dateHelp:'ChatGPT ne fournit pas nécessairement la date de dernière activité dans la barre latérale. Seules les dates confirmées manuellement sont utilisées.',
     sort:'Trier par :',results:'3. Inventaire',export:'Exporter JSON',clear:"Effacer l'inventaire local",
     open:'Ouvrir ChatGPT', custom:'Autre…', inactivity:'Inactivité', name:'Nom', day:'jours',
-    pageOk:'Onglet ChatGPT détecté. Affiche la barre latérale puis lance l’analyse.',
+    pageOk:'Onglet ChatGPT détecté. Analyse automatique au démarrage ; bouton disponible pour relancer.',
     pageWrong:'Ce navigateur affiche une autre page. Reviens sur ChatGPT ou clique sur « Ouvrir ChatGPT ».',
-    ready:'Prêt. Aucun chat ne sera supprimé.',
+    ready:'Prêt. Analyse automatique de la barre latérale…',
+    scanning:'Analyse des conversations visibles en cours…',
+    notScanned:'Aucune analyse effectuée pour le moment.',
+    noVisibleLinks:n=>`Aucun lien de conversation reconnu. Liens de navigation inspectés : ${n}. Ouvre davantage les rubriques et réessaie.`,
+    scanDetail:(seen,detected)=>`Sections vues : ${seen.length ? seen.join(', ') : 'aucune'} ; liens reconnus : ${detected}. L’analyse peut être partielle.`,
     empty:'Aucun lien de conversation détecté. Ouvre la barre latérale et vérifie qu’elle contient des discussions visibles. L’inventaire enregistré n’a pas été effacé.',
     scanDone:n=>`${n} conversation(s) détectée(s) dans la barre latérale. Aucune suppression.`,
     protectDone:n=>`${n} conversation(s) protégée(s) identifiée(s) pendant ce scan.`,
@@ -51,9 +56,13 @@ const messages = {
     dateHelp:'ChatGPT does not necessarily expose last-activity dates in the sidebar. Only manually verified dates are used.',
     sort:'Sort by:',results:'3. Inventory',export:'Export JSON',clear:'Clear local inventory',
     open:'Open ChatGPT',custom:'Custom…',inactivity:'Inactivity',name:'Name',day:'days',
-    pageOk:'ChatGPT tab detected. Expand the sidebar before scanning.',
+    pageOk:'ChatGPT tab detected. Sidebar scan starts automatically; button available to scan again.',
     pageWrong:'A different page is active. Return to ChatGPT or choose “Open ChatGPT”.',
-    ready:'Ready. No chats will be deleted.',
+    ready:'Ready. Starting automatic sidebar scan…',
+    scanning:'Scanning visible conversations…',
+    notScanned:'No scan has run yet.',
+    noVisibleLinks:n=>`No chat links recognized. Navigation links inspected: ${n}. Expand the sections and try again.`,
+    scanDetail:(seen,detected)=>`Sections found: ${seen.length ? seen.join(', ') : 'none'}; links recognized: ${detected}. Inventory may be incomplete.`,
     empty:'No conversation links detected. Expand the sidebar and check that chats are visible. Saved records are unchanged.',
     scanDone:n=>`${n} conversation(s) found in the sidebar. No deletion.`,
     protectDone:n=>`${n} protected conversation(s) identified in this scan.`,
@@ -163,7 +172,7 @@ function render(){
     protect.addEventListener('click',async()=>{saveProtection(e,'manual');await persist();render();});
     item.append(title,status,identifier,label,protect);results.appendChild(item);
   }
-  $('summary').textContent=t('summary')(list.length,store.protected.length,tally.review||0,tally.unknown||0,selectedDays());
+  $('summary').textContent=(!store.lastScan && !list.length) ? t('notScanned') : t('summary')(list.length,store.protected.length,tally.review||0,tally.unknown||0,selectedDays());
 }
 function translate(){
   document.documentElement.lang=language;
@@ -194,12 +203,26 @@ function saveProtection(e,source){
   if(!store.protected.some(x=>x.id===id))store.protected.push({id,title:e.title||'',source});
 }
 async function scan(onlyProtections){
-  if(!ready)return;
+  if(!ready || scanning)return;
+  scanning=true;
+  $('scan').disabled=true;$('protect').disabled=true;
+  setStatus(t('scanning'));
   try {
-    const tab=await updateActiveTab();if(!tab)return;
-    const res=await api.scripting.executeScript({target:{tabId:tab.id},files:['scanner.js']});
-    const data=res?.[0]?.result;
-    if(!data || !Array.isArray(data.entries))throw new Error('No scan response.');
+    const tab=await updateActiveTab();if(!tab){setStatus(t('pageWrong'));return;}
+    const runSidebarScan=async()=>{
+      const res=await api.scripting.executeScript({target:{tabId:tab.id},files:['scanner.js']});
+      const response=res?.[0]?.result;
+      if(!response || !Array.isArray(response.entries))throw new Error('No scan response.');
+      return response;
+    };
+    let data=await runSidebarScan();
+    // A mounted ChatGPT sidebar may still be rendering when the popup opens.
+    // One bounded, read-only retry avoids reporting a misleading empty inventory.
+    if(!onlyProtections && data.entries.length===0){
+      await new Promise(resolve=>setTimeout(resolve,400));
+      const current=await activeChatGPTTab();
+      if(current?.id === tab.id) data=await runSidebarScan();
+    }
     let numProtected=0;
     for(const e of data.entries){
       if(e.projectRoute || sections(e).includes('projects') || sections(e).includes('pinned')){
@@ -217,8 +240,15 @@ async function scan(onlyProtections){
     }
     if(!onlyProtections)store.lastScan=data.capturedAt;
     await persist();render();
-    setStatus(onlyProtections?t('protectDone')(numProtected):data.entries.length?t('scanDone')(data.entries.length):t('empty'));
+    const details=t('scanDetail')(data.headingsSeen||[],data.detectedLinks||0);
+    const outcome=onlyProtections?t('protectDone')(numProtected):data.entries.length?t('scanDone')(data.entries.length):t('noVisibleLinks')(data.candidateAnchors||0);
+    setStatus(`${outcome} ${details}`);
   }catch(e){setStatus(t('error')+String(e?.message||e));}
+  finally {
+    scanning=false;
+    // Re-enable only when the active tab is a supported ChatGPT page.
+    try{await updateActiveTab();}catch{}
+  }
 }
 
 $('openChatGPT').addEventListener('click',async()=>{
@@ -266,6 +296,7 @@ $('clear').addEventListener('click',async()=>{
     if(data.customDaysPref)$('customDays').value=data.customDaysPref;
     $('customDays').hidden=$('age').value!=='custom';
     ready=true;translate();setStatus(t('ready'));
-    await updateActiveTab();
+    const active=await updateActiveTab();
+    if(active)await scan(false);
   }catch(e){setStatus(t('tabError')+String(e?.message||e));}
 })();

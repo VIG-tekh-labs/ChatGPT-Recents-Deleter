@@ -25,8 +25,10 @@
   };
   const sidebarSelector = '#sidebar,aside,nav,[role="navigation"],[data-testid*="sidebar"], [class*="sidebar"], [class*="Sidebar"]';
   const links = [];
+  let candidateAnchors = 0;
   for (const a of document.querySelectorAll('a[href]')) {
     if (!isVisible(a) || a.closest('main,article,[role="main"]')) continue;
+    candidateAnchors++;
     let url;
     try { url = new URL(a.getAttribute('href'), location.href); } catch { continue; }
     if (url.origin !== location.origin) continue;
@@ -106,6 +108,7 @@
     entries: [...records.values()],
     headingsSeen: [...headingsSeen],
     detectedLinks: links.length,
+    candidateAnchors,
     capturedAt: new Date().toISOString(),
     note: 'Visible sidebar inventory only. Project independence and last activity are not verified. No deletion.'
   };

@@ -1,3 +1,3 @@
-41f7a55064feb9ed15bad180d13f3000cb0b632f5a0979a10f518567edc9091f  chatgpt-recents-guard-chrome-v0.7.1.zip
-900cd4ab4e166f9428ed8ff995b7ff56d7685662bad886e7f40179ebbf240d71  chatgpt-recents-guard-firefox-v0.7.1.zip
-16d4ee90a3bd9a1f261c316407cb43d6d126ae90af710dd2b75b01677e1560db  ChatGPT-Recents-Deleter-COMPLET-Chrome-Firefox-v0.7.1.zip
+a83fd61879389b4cf72d336b42e44f85297b4b15d4f5a78ca76337ab4f5108f7  ChatGPT-Recents-Deleter-COMPLET-Chrome-Firefox-v0.7.2.zip
+5e00f92384751229559dd6f6aa2b1fd51735077637985e46b2b7d0ff6aa95c31  chatgpt-recents-guard-chrome-v0.7.2.zip
+654c4ef40eddfe983081e9cee6156de243006627012a550d4f76df346d94485a  chatgpt-recents-guard-firefox-v0.7.2.zip

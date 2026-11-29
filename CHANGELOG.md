@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.2
+- Automatically scan the current ChatGPT sidebar when the extension popup opens.
+- Distinguish pre-scan state from an actual empty scan, and show scan diagnostics.
+- Preserve protection and non-deletion safeguards.
+
 ## 0.7.1
 - Package both Chrome/Chromium and Firefox in one clearly labelled ZIP with two separate install folders.
 - Keep single-browser ZIP packages for convenience.

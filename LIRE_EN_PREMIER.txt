@@ -1,4 +1,4 @@
-CHATGPT RECENTS DELETER — V0.7.1 — VIG-TEKH-LABS
+CHATGPT RECENTS DELETER — V0.7.2 — VIG-TEKH-LABS
 =================================================
 
 CE PAQUET CONTIENT DEUX EXTENSIONS DISTINCTES :
@@ -15,7 +15,7 @@ INSTALLATION CHROME / CHROMIUM (SANS WEB STORE)
 3. Activer « Mode développeur » en haut de la page.
 4. Cliquer « Charger l'extension non empaquetée ».
 5. Sélectionner le dossier « Chrome » (pas le dossier parent ni le ZIP).
-6. L'extension devrait indiquer la version 0.7.1.
+6. L'extension devrait indiquer la version 0.7.2.
 7. Pour voir son icône dans la barre du navigateur : menu « Extensions »
    (symbole puzzle), puis épingler « ChatGPT Recents Guard ».
 
@@ -41,12 +41,13 @@ MISE À JOUR FIREFOX TEMPORAIRE DÉJÀ INSTALLÉ
   manifest.json comme nouveau module complémentaire temporaire.
 
 POUR CONTRÔLER
-- Chrome/manifest.json doit indiquer version 0.7.1.
-- Firefox/manifest.json doit indiquer version 0.7.1.
+- Chrome/manifest.json doit indiquer version 0.7.2.
+- Firefox/manifest.json doit indiquer version 0.7.2.
 - Les deux dossiers doivent contenir popup.html, popup.js, scanner.js,
   manifest.json et un sous-dossier icons/.
 - Ouvrir le site chatgpt.com, afficher la barre latérale, puis lancer
-  une analyse depuis le panneau de l'extension.
+  l'extension : le premier inventaire se lance automatiquement.
+  Le bouton « Analyser » permet de relancer une vérification.
 
 Le fonctionnement réel sur les comptes ChatGPT et sur Firefox reste à
 valider ; la vérification statique n'est pas une garantie de compatibilité.

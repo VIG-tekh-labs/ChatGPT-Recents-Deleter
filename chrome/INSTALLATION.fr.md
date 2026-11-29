@@ -1,6 +1,6 @@
 # ChatGPT Recents Deleter — Guide français
 
-**Version 0.7.1 pour Chrome, Chromium et Firefox — VIG-tekh-labs**
+**Version 0.7.2 pour Chrome, Chromium et Firefox — VIG-tekh-labs**
 
 **Attention : cette version fonctionne en lecture seule. Elle ne supprime pas encore les conversations.** Un chat des Recents peut également appartenir à un projet. L'extension ne dispose pas d'une preuve fiable permettant de le supprimer automatiquement sans risque.
 
@@ -17,7 +17,7 @@ Une barre latérale fermée ou une section non affichée peut donner un inventai
 
 ## Mise à jour Chrome / Chromium sans Chrome Web Store
 
-1. Décompresse le fichier `chatgpt-recents-guard-chrome-v0.7.1.zip`.
+1. Décompresse le fichier `chatgpt-recents-guard-chrome-v0.7.2.zip`.
 2. Ouvre `chrome://extensions` et active le **Mode développeur**.
 3. **Pour conserver l'inventaire existant :** sauvegarde d'abord le dossier où la version précédente est installée, puis remplace les fichiers de ce même dossier par les nouveaux fichiers. Clique sur **Actualiser** (la flèche circulaire) sur la carte de l'extension.
 4. Pour une nouvelle installation, clique sur **Charger l'extension non empaquetée** et sélectionne le dossier décompressé qui contient directement `manifest.json`.
@@ -28,7 +28,7 @@ Une barre latérale fermée ou une section non affichée peut donner un inventai
 
 ## Mise à jour Firefox hors catalogue Mozilla
 
-1. Décompresse `chatgpt-recents-guard-firefox-v0.7.1.zip`.
+1. Décompresse `chatgpt-recents-guard-firefox-v0.7.2.zip`.
 2. Ouvre `about:debugging#/runtime/this-firefox`.
 3. Clique sur **Charger un module complémentaire temporaire** et sélectionne **`manifest.json`** dans le dossier Firefox.
 4. Si la version précédente est encore chargée depuis ce même dossier, remplace ses fichiers puis utilise **Recharger** dans `about:debugging`.
