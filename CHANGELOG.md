@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1
+- Remove protected-chat lists, manual protection controls and advanced controls from the popup.
+- Keep language, inactivity threshold and scan action; show review candidates only.
+- Retention rules remain mandatory; deletion unavailable.
+
 ## 0.9.0
 - Compact bilingual interface, default seven-day threshold.
 - Explicit project and pinned retention rules.

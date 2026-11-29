@@ -148,28 +148,14 @@ function assessment(e){
   return days>=selectedDays()?{key:'review',label:t('review')}:{key:'recent',label:t('recent')};
 }
 function render(){
-  const list=Object.values(store.entries || {}).filter(e=>! /^(skip to (main )?content|aller au contenu|passer au contenu)$/i.test(e.title||''));
+  const list=Object.values(store.entries||{}).filter(e=>! /^(skip to (main )?content|aller au contenu|passer au contenu)$/i.test(e.title||''));
+  const candidates=list.filter(e=>assessment(e).key==='review');
   const results=$('results');results.replaceChildren();
-  const groups={protected:[],review:[],unknown:[],recent:[],other:[]};
-  for(const e of list)groups[assessment(e).key].push(e);
-  const labels=language==='fr'?{protected:'Protégées',review:'À examiner',unknown:'Date inconnue — conservées',recent:'Récentes — conservées',other:'Section inconnue — conservées'}:{protected:'Protected',review:'Review candidates',unknown:'Unknown date — kept',recent:'Recent — kept',other:'Unknown section — kept'};
-  for(const key of ['review','protected','unknown','recent','other']){
-    if(!groups[key].length)continue;
-    const block=document.createElement('details');
-    block.open=key==='review';
-    const summary=document.createElement('summary');summary.className='group';summary.textContent=labels[key]+' ('+groups[key].length+')';block.appendChild(summary);
-    for(const e of groups[key].sort((a,b)=>String(a.title).localeCompare(String(b.title)))){
-      const row=document.createElement('div');row.className='item';
-      const title=document.createElement('strong');title.textContent=e.title||e.id;row.appendChild(title);
-      if(key!=='protected'){
-        const button=document.createElement('button');button.className='secondary';button.textContent=language==='fr'?'Protéger':'Protect';
-        button.addEventListener('click',async()=>{saveProtection(e,'manual');await persist();render();});row.appendChild(button);
-      }
-      block.appendChild(row);
-    }
-    results.appendChild(block);
+  $('summary').textContent=!store.lastScan ? '' : (language==='fr' ? candidates.length+' conversation(s) à vérifier' : candidates.length+' conversation(s) to review');
+  for(const e of candidates){
+    const row=document.createElement('div');row.className='item';
+    row.textContent=e.title||e.id;results.appendChild(row);
   }
-  $('summary').textContent=(!store.lastScan&&!list.length)?t('notScanned'):(language==='fr'?`${list.length} détectées · ${groups.protected.length} protégées · ${groups.review.length} à examiner`:`${list.length} found · ${groups.protected.length} protected · ${groups.review.length} to review`);
 }
 function translate(){
   document.documentElement.lang=language;
@@ -183,10 +169,10 @@ function translate(){
   $('customDays').setAttribute('aria-label',language==='fr'?'Nombre personnalisé de jours':'Custom number of days');
   for(const opt of $('age').options)if(opt.value!=='custom')opt.textContent=opt.value+' '+t('day');
   $('advancedLabel').textContent=language==='fr'?'Options avancées':'Advanced options';
-  $('scan').textContent=language==='fr'?'Rechercher les conversations anciennes':'Find old conversations';
-  $('projectRule').textContent=language==='fr'?'Conserver les projets':'Keep project chats';
-  $('pinnedRule').textContent=language==='fr'?'Conserver les épinglés':'Keep pinned chats';
-  $('readOnlyNotice').textContent=language==='fr'?'Suppression non disponible : les dates et projets ne sont pas vérifiables intégralement.':'Deletion unavailable: dates and project membership cannot be fully verified.';
+  $('scan').textContent=language==='fr'?'Analyser':'Scan';
+  $('projectRule').textContent=language==='fr'?'Tous les projets et leur contenu : conservation obligatoire':'All projects and their contents: always keep';
+  $('pinnedRule').textContent=language==='fr'?'Toutes les conversations épinglées : conservation obligatoire':'All pinned chats: always keep';
+  $('readOnlyNotice').textContent=language==='fr'?'Suppression indisponible : dates et appartenance aux projets non vérifiées.':'Deletion unavailable: dates and project membership not verified.';
   $('dateHelp').textContent=language==='fr'?'Les dates indisponibles sont ignorées. Aucune saisie nécessaire.':'Unavailable dates are skipped. No manual input needed.';
   $('headingResults').textContent=language==='fr'?'Conversations':'Conversations';
   render();
@@ -246,7 +232,7 @@ async function scan(onlyProtections){
     await persist();render();
     const details=t('scanDetail')(data.headingsSeen||[],data.detectedLinks||0);
     const outcome=onlyProtections?t('protectDone')(numProtected):data.entries.length?t('scanDone')(data.entries.length):t('noVisibleLinks')(data.candidateAnchors||0);
-    setStatus(data.entries.length ? (language==='fr'?'Analyse terminée. Les éléments non vérifiés sont conservés.':'Scan complete. Unverified chats are kept.') : outcome); $('status').title=details;
+    setStatus(data.entries.length ? (language==='fr'?'Analyse terminée.':'Scan complete.') : outcome); $('status').title=details;
   }catch(e){setStatus(t('error')+String(e?.message||e));}
   finally {
     scanning=false;
@@ -273,7 +259,7 @@ $('customDays').addEventListener('change',async()=>{await api.storage.local.set(
 $('sorting').addEventListener('change',render);
 $('language').addEventListener('change',async()=>{
   language=$('language').value==='en'?'en':'fr';
-  await api.storage.local.set({languagePref:language});translate();await updateActiveTab();setStatus(t('ready'));
+  await api.storage.local.set({languagePref:language});translate();await updateActiveTab();setStatus('');
 });
 $('export').addEventListener('click',async()=>{
   try {
