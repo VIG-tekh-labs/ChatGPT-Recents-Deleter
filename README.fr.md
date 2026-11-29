@@ -4,6 +4,15 @@
 
 **Attention : cette version fonctionne en lecture seule. Elle ne supprime pas encore les conversations.** Un chat des Recents peut également appartenir à un projet. L'extension ne dispose pas d'une preuve fiable permettant de le supprimer automatiquement sans risque.
 
+## Dernière version : **v0.7.0** (Chrome et Firefox)
+
+| Navigateur | Téléchargement |
+| --- | --- |
+| Chrome / Chromium | [Télécharger Chrome v0.7.0](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/raw/refs/heads/main/dist/chatgpt-recents-guard-chrome-v0.7.0.zip) |
+| Firefox | [Télécharger Firefox v0.7.0](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/raw/refs/heads/main/dist/chatgpt-recents-guard-firefox-v0.7.0.zip) |
+
+Les deux archives sont dans le dossier [`dist/`](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/tree/main/dist) du dépôt. Il s'agit d'installations manuelles, sans Chrome Web Store ni catalogue Mozilla.
+
 ## Fonctions
 
 - Analyse des **liens de conversations visibles** sur la page ChatGPT active.
@@ -17,7 +26,7 @@ Une barre latérale fermée ou une section non affichée peut donner un inventai
 
 ## Mise à jour Chrome / Chromium sans Chrome Web Store
 
-1. Décompresse le fichier `chatgpt-recents-guard-chrome-v0.7.0.zip`.
+1. Télécharge la version Chrome avec le lien ci-dessus, puis décompresse `chatgpt-recents-guard-chrome-v0.7.0.zip`.
 2. Ouvre `chrome://extensions` et active le **Mode développeur**.
 3. **Pour conserver l'inventaire existant :** sauvegarde d'abord le dossier où la version précédente est installée, puis remplace les fichiers de ce même dossier par les nouveaux fichiers. Clique sur **Actualiser** (la flèche circulaire) sur la carte de l'extension.
 4. Pour une nouvelle installation, clique sur **Charger l'extension non empaquetée** et sélectionne le dossier décompressé qui contient directement `manifest.json`.
@@ -28,7 +37,7 @@ Une barre latérale fermée ou une section non affichée peut donner un inventai
 
 ## Mise à jour Firefox hors catalogue Mozilla
 
-1. Décompresse `chatgpt-recents-guard-firefox-v0.7.0.zip`.
+1. Télécharge la version Firefox avec le lien ci-dessus, puis décompresse `chatgpt-recents-guard-firefox-v0.7.0.zip`.
 2. Ouvre `about:debugging#/runtime/this-firefox`.
 3. Clique sur **Charger un module complémentaire temporaire** et sélectionne **`manifest.json`** dans le dossier Firefox.
 4. Si la version précédente est encore chargée depuis ce même dossier, remplace ses fichiers puis utilise **Recharger** dans `about:debugging`.
