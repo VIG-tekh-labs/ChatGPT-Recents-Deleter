@@ -1,62 +1,8 @@
-<!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ChatGPT Recents Guard</title>
-  <style>
-    :root {color-scheme:dark; font: 13px system-ui, sans-serif; }
-    *{box-sizing:border-box}
-    body{margin:0; padding:14px; width:390px; max-width:100%; max-height:640px; overflow:auto; background:#101827; color:#f3f5f9}
-    header{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #344255}
-    header img{width:48px;height:48px;object-fit:contain;flex:none}
-    h1{margin:0;font-size:17px;line-height:1.3}
-    h2{margin:17px 0 6px;font-size:13px}
-    p{line-height:1.45;margin:8px 0}
-    .sub,.muted{color:#bdcbe0;font-size:12px}
-    .tag{font-size:11px;color:#86e1c4}
-    button{cursor:pointer;background:#8fecdf;border:1px solid transparent;color:#0b2030;font-weight:650;padding:9px 11px;border-radius:8px}
-    button.secondary{background:#26364d;color:#fff;border-color:#516079}
-    button:disabled{opacity:.55;cursor:not-allowed}
-    button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8fecdf;outline-offset:2px}
-    .buttons{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}
-    select,input{background:#26364d;color:#fff;border:1px solid #62738b;border-radius:7px;padding:7px}
-    input[type="date"]{margin-top:6px}
-    label{display:block;margin:8px 0}
-    .alert{background:#253047;border:1px solid #7182a3;padding:9px;border-radius:8px;margin:12px 0}
-    .notice{background:#332a1d;border:1px solid #a98a59;padding:9px;border-radius:8px;margin:12px 0}
-    #status{margin-top:8px;white-space:normal}
-    .item{border-top:1px solid #344255;padding:10px 0;overflow-wrap:anywhere}
-    .item strong{display:block;margin-bottom:3px}
-    .mono{font:11px ui-monospace,monospace;color:#b0bfd4;word-break:break-all}
-    #results:empty::after{content:'Aucune conversation enregistrée pour le moment.';color:#bdcbe0;font-size:12px}
-    #summary{margin-top:8px}
-  [hidden]{display:none!important} details{margin-top:14px} summary{cursor:pointer;color:#bdcbe0}.item{display:flex;align-items:center;justify-content:space-between;gap:8px}.item strong{margin:0}.item button{padding:5px 8px;font-size:11px}.group{margin:14px 0 4px;color:#86e1c4;font-size:12px} </style>
-</head>
-<body>
-  <header>
-    <img src="icons/icon-48.png" width="48" height="48" alt="Recents Guard">
-    <div><h1>ChatGPT Recents Guard</h1><div class="tag">v0.8.0 · VIG-tekh-labs</div></div>
-  </header>
-  <label for="language" class="muted">Langue / Language
-    <select id="language"><option value="fr">Français</option><option value="en">English</option></select>
-  </label>
-  <p class="notice" id="readOnlyNotice">Mode lecture seule : aucune conversation n'est supprimée. La présence dans Recents ne prouve pas qu'une discussion est hors projet.</p>
-  <div class="alert" id="pageHint" role="status">Vérification de l’onglet…</div>
-  <div class="buttons"><button id="openChatGPT" class="secondary" hidden>Ouvrir ChatGPT</button></div>
-
-  <div class="buttons"><button id="scan">Actualiser</button><button id="protect" class="secondary" hidden>Enregistrer les protections</button></div>
-  <p id="status" class="muted" role="status" aria-live="polite">Initialisation…</p>
-
-  <label><span id="ageLabel">Inactivité minimale :</span>
-    <select id="age"><option value="7">7 jours</option><option value="14">14 jours</option><option value="30" selected>30 jours</option><option value="60">60 jours</option><option value="90">90 jours</option><option value="180">180 jours</option><option value="custom">Autre…</option></select>
-    <input id="customDays" type="number" min="1" max="3650" value="30" hidden aria-label="Nombre personnalisé de jours">
-  </label><p class="muted" id="dateHelp"></p><select id="sorting" hidden><option value="inactivity">Inactivité</option><option value="name">Nom</option></select>
-  <p id="summary" class="muted" aria-live="polite"></p>
-
-  <h2 id="headingResults">Conversations</h2>
-  <div id="results"></div>
-  <details><summary id="advancedLabel">Options avancées</summary><div class="buttons"><button id="export" class="secondary">Exporter JSON</button><button id="clear" class="secondary">Effacer l'inventaire local</button></div></details>
-  <script src="popup.js"></script>
-</body>
-</html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ChatGPT Recents Guard</title><style>
+*{box-sizing:border-box}body{width:360px;margin:0;padding:16px;background:#101827;color:#f3f5f9;font:14px system-ui,sans-serif}header{display:flex;gap:10px;align-items:center}h1{font-size:17px;margin:0}small,.muted{color:#b9c7d8;font-size:12px}label{display:flex;align-items:center;justify-content:space-between;margin:12px 0}select,input,button{font:inherit;border:1px solid #52677d;border-radius:7px;padding:8px;background:#24354a;color:white}button{cursor:pointer}#scan{background:#8fecdf;color:#102027;font-weight:700;width:100%;margin:10px 0}button:disabled{opacity:.5}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #8fecdf}p{line-height:1.4}section{border-block:1px solid #344255;padding:8px 0}.rule{display:flex;gap:9px;align-items:center;margin:10px 0}.rule b{color:#8fecdf}details{margin:10px 0}summary{cursor:pointer}.item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #344255;overflow-wrap:anywhere}.item button{font-size:11px}.notice{font-size:12px;color:#e8c98e} [hidden]{display:none!important} #pageHint{font-size:12px;color:#b9c7d8}
+</style></head><body><header><img src="icons/icon-48.png" width="48" height="48" alt=""><div><h1>ChatGPT Recents Guard</h1><small>v0.9.0 · VIG-tekh-labs</small></div></header>
+<label>Language / Langue<select id="language"><option value="fr">Français</option><option value="en">English</option></select></label>
+<section><div class="rule"><b>✓</b><span id="projectRule">Conserver les projets</span></div><div class="rule"><b>✓</b><span id="pinnedRule">Conserver les épinglés</span></div></section>
+<label><span id="ageLabel">Inactivité minimale :</span><select id="age"><option value="7" selected>7 jours</option><option value="14">14 jours</option><option value="30">30 jours</option><option value="60">60 jours</option><option value="90">90 jours</option><option value="180">180 jours</option><option value="custom">Autre…</option></select></label><input id="customDays" type="number" min="1" max="3650" value="7" hidden>
+<button id="scan">Rechercher les conversations anciennes</button><button id="openChatGPT" hidden>Ouvrir ChatGPT</button><button id="protect" hidden></button><select id="sorting" hidden><option value="inactivity">Inactivité</option><option value="name">Nom</option></select>
+<p id="pageHint" role="status"></p><p id="status" class="muted" role="status"></p><p id="summary" aria-live="polite"></p><p id="readOnlyNotice" class="notice"></p><p id="dateHelp" hidden></p><div id="headingResults" hidden></div><div id="results"></div><details><summary id="advancedLabel">Options avancées</summary><button id="export">Exporter JSON</button><button id="clear">Effacer l’inventaire local</button></details><script src="popup.js"></script></body></html>

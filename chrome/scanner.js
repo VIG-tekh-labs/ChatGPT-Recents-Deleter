@@ -41,7 +41,7 @@
       if (!a.closest('header,div,section')) continue;
     }
     const title = String(a.innerText || a.getAttribute('aria-label') || a.textContent || '').replace(/\s+/g,' ').trim().slice(0,240);
-    if (!title) continue;
+    if (!title || /^(skip to (main )?content|aller au contenu|passer au contenu)$/i.test(title) || a.hash) continue;
     links.push({a,route,url:url.origin + url.pathname,title});
   }
 

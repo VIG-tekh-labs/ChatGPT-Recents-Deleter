@@ -1,53 +1,13 @@
-CHATGPT RECENTS DELETER — V0.7.2 — VIG-TEKH-LABS
-=================================================
+# ChatGPT Recents Deleter — v0.9.0
 
-CE PAQUET CONTIENT DEUX EXTENSIONS DISTINCTES :
+Extension indépendante VIG-tekh-labs, Chrome/Chromium et Firefox.
 
-  Chrome/          pour Google Chrome ou Chromium
-  Firefox/         pour Mozilla Firefox
+[Télécharger le dépôt complet](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/archive/refs/heads/main.zip)
 
-IMPORTANT : Aucune suppression de conversation n'est activée.
-Cette version fait uniquement un inventaire local (lecture seule).
+## Utilisation
+Choisir français ou anglais, sélectionner le délai (7 jours par défaut), puis analyser. Les conversations de projets et épinglées identifiées sont exclues des propositions. Les dates et appartenances inconnues sont conservées. **La suppression n'est pas disponible dans cette version.** L'inventaire visible ne garantit pas une couverture complète des projets ni les dates de dernière activité. Les anciennes dates vérifiées ne servent qu'à un examen manuel.
 
-INSTALLATION CHROME / CHROMIUM (SANS WEB STORE)
-1. Décompresser CE ZIP dans un dossier permanent.
-2. Ouvrir chrome://extensions dans Chrome ou Chromium.
-3. Activer « Mode développeur » en haut de la page.
-4. Cliquer « Charger l'extension non empaquetée ».
-5. Sélectionner le dossier « Chrome » (pas le dossier parent ni le ZIP).
-6. L'extension devrait indiquer la version 0.7.2.
-7. Pour voir son icône dans la barre du navigateur : menu « Extensions »
-   (symbole puzzle), puis épingler « ChatGPT Recents Guard ».
+## Installation
+Décompresser. Chrome : chrome://extensions → Mode développeur → Charger l'extension non empaquetée → dossier chrome. Pour actualiser, sauvegarder et remplacer les fichiers dans le dossier installé puis cliquer sur Actualiser. Firefox : about:debugging#/runtime/this-firefox → Charger un module complémentaire temporaire → firefox/manifest.json. Installation temporaire jusqu'au redémarrage ; signature nécessaire pour une distribution permanente.
 
-MISE À JOUR CHROME DÉJÀ INSTALLÉ
-- Si l'ancienne version est installée comme extension non empaquetée,
-  sauvegarder son dossier actuel, puis remplacer les fichiers de CE DOSSIER
-  par ceux de « Chrome/ » (sans changer de chemin), et cliquer sur
-  « Actualiser » dans chrome://extensions.
-- Ne pas supprimer l'ancienne extension avant d'avoir sauvegardé son
-  inventaire local ; l'identifiant et les données peuvent changer.
-
-INSTALLATION FIREFOX (SANS CATALOGUE MOZILLA)
-1. Ouvrir about:debugging#/runtime/this-firefox dans Firefox.
-2. Cliquer « Charger un module complémentaire temporaire ».
-3. Dans le dossier « Firefox », sélectionner le fichier manifest.json.
-4. Pour afficher l'icône, consulter le menu des extensions (puzzle).
-5. Cette installation est TEMPORAIRE : elle disparaît au redémarrage
-   du navigateur. Une installation durable nécessite une signature Mozilla.
-
-MISE À JOUR FIREFOX TEMPORAIRE DÉJÀ INSTALLÉ
-- Remplacer les fichiers dans le dossier de l'extension déjà chargée
-  et cliquer « Recharger » dans about:debugging ; sinon recharger le nouveau
-  manifest.json comme nouveau module complémentaire temporaire.
-
-POUR CONTRÔLER
-- Chrome/manifest.json doit indiquer version 0.7.2.
-- Firefox/manifest.json doit indiquer version 0.7.2.
-- Les deux dossiers doivent contenir popup.html, popup.js, scanner.js,
-  manifest.json et un sous-dossier icons/.
-- Ouvrir le site chatgpt.com, afficher la barre latérale, puis lancer
-  l'extension : le premier inventaire se lance automatiquement.
-  Le bouton « Analyser » permet de relancer une vérification.
-
-Le fonctionnement réel sur les comptes ChatGPT et sur Firefox reste à
-valider ; la vérification statique n'est pas une garantie de compatibilité.
+Les ZIP historiques dans dist/ sont des versions précédentes. Voir PRIVACY.md et CHANGELOG.md. Projet non officiel. Tests réels Chrome et Firefox encore nécessaires.

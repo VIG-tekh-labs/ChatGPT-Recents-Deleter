@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+- Compact bilingual interface, default seven-day threshold.
+- Explicit project and pinned retention rules.
+- Exclude navigation shortcuts from scans and displayed inventory.
+- No deletion; incomplete project and date evidence remains a blocker.
+
 ## 0.8.0
 - Simplified popup, automatic scan, grouped results and no individual date inputs.
 - Advanced controls collapsed by default; unknown dates stay excluded.

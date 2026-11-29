@@ -1,67 +1,13 @@
-# ChatGPT Recents Deleter — v0.8.0
+# ChatGPT Recents Deleter — v0.9.0
 
-Simplified interface: automatic inventory, one inactivity threshold, collapsible groups and no individual date fields. Unknown dates and project membership remain protected. Read-only; no deletion.
+Independent extension by VIG-tekh-labs for Chrome/Chromium and Firefox.
 
+[Download the complete source ZIP](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/archive/refs/heads/main.zip)
 
-**Chrome / Chromium and Firefox extension (version 0.8.0)**  
-Publisher: **VIG-tekh-labs**  
-
-**Current status: read-only inventory. No chat deletion or automatic archival.** This is intentional: ChatGPT's sidebar does not reliably prove that a conversation does not belong to a project, and may not supply verified last-activity timestamps. The repository name describes the project's longer-term purpose, not an implemented deletion feature.
+## Usage
+Choose English or French, choose an inactivity threshold (default: seven days), and scan. Known project and pinned conversations are excluded from review. Unknown dates and membership are retained. **This version does not delete conversations.** Sidebar scanning cannot establish complete project membership or reliable activity timestamps. Previously recorded verified dates may be used for manual review only.
 
 ## Installation
+Extract the archive. Chrome: chrome://extensions → Developer mode → Load unpacked → chrome folder. To update, back up and replace the files in the existing installed folder, then Reload. Firefox: about:debugging#/runtime/this-firefox → Load Temporary Add-on → firefox/manifest.json. Temporary installation ends on restart; permanent distribution requires signing.
 
-Use the source folders `chrome/` and `firefox/` in the current main branch. Download the repository ZIP using Code → Download ZIP.
-
-## Automatic scan and diagnostics
-
-Opening the popup on the active ChatGPT tab now starts a local sidebar inventory automatically. Before the first scan, the inventory displays “No scan has run yet,” rather than a misleading zero. If the first scan sees no conversation, a single retry follows after a short delay. After scanning, status reports recognized conversation links and sidebar headings. The manual scan button remains available. A zero count never constitutes evidence that there are no chats or that they are safe to delete.
-
-## What works
-
-- Scan visible conversation links from the active ChatGPT sidebar.
-- Record project and pinned links as protected.
-- Match a project URL and a normal chat URL by their underlying conversation identifier.
-- Record a manually verified last-activity date for each known conversation.
-- Filter by your chosen inactivity threshold and flag **manual-review candidates only**.
-- Export an inventory JSON report stored and processed locally.
-- Switch UI language between English and French.
-- Show the app logo in its popup and browser extension management interface.
-
-Only visible links can be inventoried; virtualized, collapsed or undisplayed items remain unknown. Unknown project membership is never treated as deletion permission. No conversation message bodies are read and no inventory data is sent to a developer-run server.
-
-## Install or update Chrome / Chromium without the Web Store
-
-1. Download ``chrome/` (source folder)` from the project release, and **extract** it into a permanent folder.
-2. In Chrome, open `chrome://extensions` and turn on **Developer mode**.
-3. If updating an unpacked installation, **preserve the existing installed folder** and replace its extension files with the contents of the new ZIP (first back up the folder). Click **Reload** on the existing extension's card. This normally preserves the unpacked extension ID and local inventory. Alternatively, remove the old version and use **Load unpacked**, selecting the folder that directly contains `manifest.json`; removing/reinstalling may lose extension-local data.
-4. Open the **puzzle-piece Extensions menu** in the browser toolbar and **pin Recents Guard** to make the icon permanently visible. Chrome normally hides unpinned extension icons by default.
-5. Open `https://chatgpt.com/`, show your sidebar, click the extension icon and choose **Scan visible conversations**.
-
-Never select the ZIP directly when using Chrome's **Load unpacked**. The folder selected must contain `manifest.json` and `icons/` immediately inside it.
-
-## Install or update Firefox without the Add-ons store
-
-1. Extract ``firefox/` (source folder)` into a permanent folder.
-2. Open `about:debugging#/runtime/this-firefox`.
-3. Choose **Load Temporary Add-on** and select **`manifest.json`** from inside the extracted Firefox folder.
-4. If an older temporary version is loaded, replace its files in the same folder and press **Reload** on its debugging card; if needed, remove the old temporary add-on and load the new `manifest.json`.
-5. Open Firefox's extensions (puzzle-piece) menu, then select Recents Guard. To show its icon in the toolbar, use the add-on's menu and choose **Pin to Toolbar** where supported.
-
-**Firefox temporary add-ons are disabled on browser restart.** Normal permanent Firefox installations require Mozilla signing; an unsigned release archive is not a permanently installable XPI.
-
-## Repository
-
-```
-chrome/              Chrome/Chromium extension
-firefox/             Firefox extension
-README.md            English instructions
-README.fr.md         Guide français
-PRIVACY.md           Privacy details
-CHANGELOG.md         Version history
-```
-
-## Verification
-
-Manifests and icon assets are validated; source JavaScript is syntax-checked. A smoke test runs in Chromium against a synthetic ChatGPT-style sidebar. Live ChatGPT changes can alter results, and real Firefox runtime testing is still necessary.
-
-Independent, unofficial project. Not affiliated with OpenAI. Copyright © 2026 VIG-tekh-labs. No open-source license has been granted by this release.
+Historical packages in dist/ are older versions, not v0.9.0. See PRIVACY.md and CHANGELOG.md. Unofficial; no affiliation with OpenAI. Runtime testing on both browsers remains necessary.
