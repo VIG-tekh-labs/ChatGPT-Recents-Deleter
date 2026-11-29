@@ -257,10 +257,7 @@ $('age').addEventListener('change',async()=>{
 });
 $('customDays').addEventListener('change',async()=>{await api.storage.local.set({customDaysPref:$('customDays').value});render();});
 $('sorting').addEventListener('change',render);
-$('language').addEventListener('change',async()=>{
-  language=$('language').value==='en'?'en':'fr';
-  await api.storage.local.set({languagePref:language});translate();await updateActiveTab();setStatus('');
-});
+
 $('export').addEventListener('click',async()=>{
   try {
     if(!Object.keys(store.entries).length){setStatus(t('exportEmpty'));return;}
@@ -280,8 +277,8 @@ $('clear').addEventListener('click',async()=>{
 (async()=>{
   try {
     const data=await api.storage.local.get(['recentsGuard','agePref','customDaysPref','languagePref']);
-    store=migrate(data.recentsGuard);language=data.languagePref==='en'?'en':'fr';
-    $('language').value=language;
+    store=migrate(data.recentsGuard);language=(api.i18n.getUILanguage()||'en').toLowerCase().startsWith('fr')?'fr':'en';
+    
     if(data.agePref && [...$('age').options].some(x=>x.value===data.agePref))$('age').value=data.agePref;
     if(data.customDaysPref)$('customDays').value=data.customDaysPref;
     $('customDays').hidden=$('age').value!=='custom';

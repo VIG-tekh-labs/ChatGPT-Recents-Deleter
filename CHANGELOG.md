@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.2
+- Automatically use browser UI language: French, or English fallback.
+- Remove manual language selection.
+- Existing review-only limitation unchanged.
+
 ## 0.9.1
 - Remove protected-chat lists, manual protection controls and advanced controls from the popup.
 - Keep language, inactivity threshold and scan action; show review candidates only.

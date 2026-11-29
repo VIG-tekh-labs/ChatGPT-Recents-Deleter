@@ -1,11 +1,11 @@
-# ChatGPT Recents Deleter — v0.9.1
+# ChatGPT Recents Deleter — v0.9.2
 
 Extension indépendante VIG-tekh-labs, Chrome/Chromium et Firefox.
 
 [Télécharger le dépôt complet](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/archive/refs/heads/main.zip)
 
 ## Utilisation
-Choisir français ou anglais, sélectionner le délai (7 jours par défaut), puis analyser. Les conversations de projets et épinglées identifiées sont exclues des propositions. Les dates et appartenances inconnues sont conservées. **La suppression n'est pas disponible dans cette version.** L'inventaire visible ne garantit pas une couverture complète des projets ni les dates de dernière activité. Les anciennes dates vérifiées ne servent qu'à un examen manuel.
+La langue du navigateur est détectée automatiquement (français ou anglais ; anglais par défaut). Sélectionner le délai (7 jours par défaut), puis analyser. Les conversations de projets et épinglées identifiées sont exclues des propositions. Les dates et appartenances inconnues sont conservées. **La suppression n'est pas disponible dans cette version.** L'inventaire visible ne garantit pas une couverture complète des projets ni les dates de dernière activité. Les anciennes dates vérifiées ne servent qu'à un examen manuel.
 
 ## Installation
 Décompresser. Chrome : chrome://extensions → Mode développeur → Charger l'extension non empaquetée → dossier chrome. Pour actualiser, sauvegarder et remplacer les fichiers dans le dossier installé puis cliquer sur Actualiser. Firefox : about:debugging#/runtime/this-firefox → Charger un module complémentaire temporaire → firefox/manifest.json. Installation temporaire jusqu'au redémarrage ; signature nécessaire pour une distribution permanente.

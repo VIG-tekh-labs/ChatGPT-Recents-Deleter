@@ -1,13 +1,13 @@
-# ChatGPT Recents Deleter — v0.9.1
+# ChatGPT Recents Deleter — v0.9.2
 
 Independent extension by VIG-tekh-labs for Chrome/Chromium and Firefox.
 
 [Download the complete source ZIP](https://github.com/VIG-tekh-labs/ChatGPT-Recents-Deleter/archive/refs/heads/main.zip)
 
 ## Usage
-Choose English or French, choose an inactivity threshold (default: seven days), and scan. Known project and pinned conversations are excluded from review. Unknown dates and membership are retained. **This version does not delete conversations.** Sidebar scanning cannot establish complete project membership or reliable activity timestamps. Previously recorded verified dates may be used for manual review only.
+The interface follows the browser language (French or English; English fallback). Choose an inactivity threshold (default: seven days), and scan. Known project and pinned conversations are excluded from review. Unknown dates and membership are retained. **This version does not delete conversations.** Sidebar scanning cannot establish complete project membership or reliable activity timestamps. Previously recorded verified dates may be used for manual review only.
 
 ## Installation
 Extract the archive. Chrome: chrome://extensions → Developer mode → Load unpacked → chrome folder. To update, back up and replace the files in the existing installed folder, then Reload. Firefox: about:debugging#/runtime/this-firefox → Load Temporary Add-on → firefox/manifest.json. Temporary installation ends on restart; permanent distribution requires signing.
 
-Historical packages in dist/ are older versions, not v0.9.1. See PRIVACY.md and CHANGELOG.md. Unofficial; no affiliation with OpenAI. Runtime testing on both browsers remains necessary.
+Historical packages in dist/ are older versions, not v0.9.2. See PRIVACY.md and CHANGELOG.md. Unofficial; no affiliation with OpenAI. Runtime testing on both browsers remains necessary.
